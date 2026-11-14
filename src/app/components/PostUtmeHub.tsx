@@ -55,9 +55,18 @@ export function PostUtmeHub() {
       const dbTrialsUsed = await fetchFreeTrialsUsed(userId);
 
       const currentState = getAppState(userId);
+      // Auto-heal accounts affected by previous double-consumption bug where 1 test consumed 2 trials
+      let effectiveTrialsUsed = dbTrialsUsed;
+      if (currentState.results.length === 1 && dbTrialsUsed >= 2) {
+        effectiveTrialsUsed = 1;
+        if (hasSupabaseEnv && userId) {
+          supabase.from("profiles").update({ free_trials_used: 1 }).eq("id", userId).then();
+        }
+      }
+
       const updatedState = {
         ...currentState,
-        freeTrialsUsed: dbTrialsUsed,
+        freeTrialsUsed: effectiveTrialsUsed,
       };
       setStoredAppState(() => updatedState, userId);
       setAppState(updatedState);
@@ -95,18 +104,13 @@ export function PostUtmeHub() {
     }
   };
 
-  const handleStartLiveTest = async () => {
+  const handleStartLiveTest = () => {
     if (!userId) return;
     const currentState = getAppState(userId);
     if (!cbtActive && !canStartFreeLiveTest(currentState)) {
       setActivePayment("cbt");
       return;
     }
-
-    const { startLiveTestSession } = await import("../lib/appState");
-    await startLiveTestSession(userId);
-
-    setAppState(getAppState(userId));
     navigate("/test-warning");
   };
 
@@ -338,10 +342,11 @@ function ActivityItem({ subject, score, date, meta }: { subject: string; score: 
         <p className="text-sm" style={{ color: MUTED }}>{meta}</p>
       </div>
       <div
-        className="rounded-lg px-4 py-2 font-semibold"
+        className="rounded-lg px-4 py-2 font-semibold tabular-nums"
         style={{
           backgroundColor: score >= 70 ? PRIMARY : score >= 50 ? "#9AA8D4" : "#FDECEC",
           color: score >= 50 ? "#FFFFFF" : INK,
+          fontVariantNumeric: "tabular-nums",
         }}
       >
         {score}%

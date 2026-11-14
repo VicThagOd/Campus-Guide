@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { Clock01Icon, ArrowLeft01Icon } from "hugeicons-react";
 import { useAuth } from "../../context/AuthContext";
@@ -104,6 +104,7 @@ export function TestInterface() {
   const [showConfirmDialog, setShowConfirmDialog] = useState(false);
   const [canAccessTest, setCanAccessTest] = useState(false);
   const [showCalculator, setShowCalculator] = useState(false);
+  const hasConsumedTrialRef = useRef(false);
   const navigate = useNavigate();
 
   useEffect(() => {
@@ -139,9 +140,10 @@ export function TestInterface() {
       if (cancelled) return;
       setCanAccessTest(true);
 
-      // Only consume a free trial when user is NOT paid.
-      if (!hasPaidCbt) {
-        startLiveTestSession(userId);
+      // Only consume a free trial when user is NOT paid, strictly once per test instance
+      if (!hasPaidCbt && !hasConsumedTrialRef.current) {
+        hasConsumedTrialRef.current = true;
+        await startLiveTestSession(userId);
       }
     }
 
@@ -291,10 +293,18 @@ export function TestInterface() {
               {renderFormattedQuestion(current.question)}
             </h3>
             {isCalculationQuestion(current.subject) && (
-              <div className="mb-4 p-3 bg-blue-50 rounded-lg border-l-4 border-blue-500">
-                <p style={{ fontSize: "0.75rem", color: "#2F4EA2", fontWeight: 500 }}>
-                  Calculator available: Tap Calculator below
-                </p>
+              <div className="mb-4 flex flex-wrap items-center justify-between gap-2 rounded-lg bg-blue-50/80 border border-blue-200/70 px-3.5 py-2.5">
+                <span className="text-xs font-medium" style={{ color: "#2F4EA2" }}>
+                  Calculation subject: Onscreen calculator is active
+                </span>
+                <button
+                  type="button"
+                  onClick={() => setShowCalculator((prev) => !prev)}
+                  className="text-xs font-semibold underline underline-offset-2 transition-colors hover:opacity-80"
+                  style={{ color: "#2F4EA2" }}
+                >
+                  {showCalculator ? "Hide Calculator" : "Open Calculator"}
+                </button>
               </div>
             )}
 
@@ -303,7 +313,7 @@ export function TestInterface() {
                 <button
                   key={index}
                   onClick={() => handleSelectAnswer(index)}
-                  className="w-full min-h-[44px] rounded-xl border-2 px-4 sm:px-6 py-3 sm:py-3.5 text-left transition-all text-xs sm:text-sm flex items-start gap-2.5"
+                  className="w-full min-h-[44px] rounded-xl border-2 px-4 sm:px-6 py-3 sm:py-3.5 text-left transition-all text-xs sm:text-sm flex items-start gap-2.5 active:scale-[0.99]"
                   style={{
                     backgroundColor: selectedAnswers[currentQuestion] === String.fromCharCode(65 + index) ? "#2F4EA2" : "#FFFFFF",
                     color: selectedAnswers[currentQuestion] === String.fromCharCode(65 + index) ? "#FFFFFF" : "#000000",
@@ -322,14 +332,15 @@ export function TestInterface() {
           <div className="flex flex-wrap sm:flex-nowrap items-center justify-between gap-2 sm:gap-4 pt-2 border-t border-gray-100">
             {isCalculationQuestion(current.subject) && (
               <button
-                onClick={() => setShowCalculator(true)}
-                className="inline-flex items-center gap-1.5 rounded-lg px-3.5 sm:px-4 py-2 sm:py-2.5 transition-all text-xs sm:text-sm font-semibold"
+                type="button"
+                onClick={() => setShowCalculator((prev) => !prev)}
+                className="min-h-[44px] inline-flex items-center gap-1.5 rounded-lg px-4 py-2 sm:py-2.5 transition-all text-xs sm:text-sm font-semibold active:scale-[0.98]"
                 style={{ backgroundColor: "#2F4EA2", color: "#FFFFFF" }}
               >
-                <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                <svg className="w-4 h-4 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                   <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 7h6m0 10v-3m-3 3h.01M9 17h.01M9 14h.01M12 14h.01M15 11h.01M12 11h.01M9 11h.01M7 21h10a2 2 0 002-2V5a2 2 0 00-2-2H7a2 2 0 00-2 2v14a2 2 0 002 2z" />
                 </svg>
-                Calculator
+                {showCalculator ? "Close Calculator" : "Calculator"}
               </button>
             )}
             <button

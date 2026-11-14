@@ -37,10 +37,10 @@ export function Results() {
                 backgroundColor: score >= 70 ? "#2F4EA2" : score >= 50 ? "#BFC3C6" : "#ffebee",
               }}
             >
-              <span style={{ fontSize: "3rem", fontWeight: 700, color: score >= 50 ? "#FFFFFF" : "#000000" }}>{score}%</span>
+              <span className="tabular-nums" style={{ fontSize: "3rem", fontWeight: 700, color: score >= 50 ? "#FFFFFF" : "#000000", fontVariantNumeric: "tabular-nums" }}>{score}%</span>
             </div>
-            <p style={{ color: "#000000", fontWeight: 500 }}>{correct} out of {total} questions correct</p>
-            <p style={{ color: "#000000", opacity: 0.7, marginTop: "0.35rem" }}>{pointsEarned} out of {pointsPossible} points earned</p>
+            <p className="tabular-nums" style={{ color: "#000000", fontWeight: 500, fontVariantNumeric: "tabular-nums" }}>{correct} out of {total} questions correct</p>
+            <p className="tabular-nums" style={{ color: "#000000", opacity: 0.7, marginTop: "0.35rem", fontVariantNumeric: "tabular-nums" }}>{pointsEarned} out of {pointsPossible} points earned</p>
           </div>
 
           <div className="mb-8 grid grid-cols-2 gap-4 md:grid-cols-4">
@@ -52,20 +52,20 @@ export function Results() {
 
           <div className="flex flex-col sm:flex-row justify-center gap-3 sm:gap-4">
             <Link
-              to="/test-warning"
-              className="flex items-center justify-center gap-2 rounded-lg px-6 py-3 transition-opacity duration-150 hover:opacity-90 text-sm font-semibold"
+              to="/post-utme"
+              className="min-h-[44px] flex items-center justify-center gap-2 rounded-lg px-6 py-3 transition-opacity duration-150 hover:opacity-90 text-sm font-semibold"
               style={{ backgroundColor: "#2F4EA2", color: "#FFFFFF" }}
             >
               <RefreshIcon size={18} />
-              Retry Test
+              Take Another Test
             </Link>
             <Link
               to="/post-utme"
-              className="flex items-center justify-center gap-2 rounded-lg border-2 px-6 py-3 transition-colors duration-150 hover:bg-gray-50 text-sm font-semibold"
+              className="min-h-[44px] flex items-center justify-center gap-2 rounded-lg border-2 px-6 py-3 transition-colors duration-150 hover:bg-gray-50 text-sm font-semibold"
               style={{ borderColor: "#2F4EA2", color: "#2F4EA2" }}
             >
               <Home01Icon size={18} />
-              Back to Practice
+              Back to Practice Hub
             </Link>
           </div>
         </div>
@@ -80,7 +80,7 @@ export function Results() {
               <div key={item.subject}>
                 <div className="mb-2 flex items-center justify-between">
                   <span style={{ fontWeight: 500, color: "#000000" }}>{item.subject}</span>
-                  <span style={{ fontWeight: 600, color: "#2F4EA2" }}>
+                  <span className="tabular-nums" style={{ fontWeight: 600, color: "#2F4EA2", fontVariantNumeric: "tabular-nums" }}>
                     {item.correct}/{item.total} correct ({item.score}%)
                   </span>
                 </div>
@@ -103,8 +103,8 @@ export function Results() {
             <Link
               to={`/review/${result.id}`}
               state={{ exam: result.exam }}
-              className="flex items-center justify-center gap-2 rounded-lg px-8 py-3 transition-opacity duration-150 hover:opacity-90"
-              style={{ backgroundColor: "#16a34a", color: "#FFFFFF", fontWeight: 500 }}
+              className="min-h-[44px] flex items-center justify-center gap-2 rounded-lg px-8 py-3 transition-opacity duration-150 hover:opacity-90 text-sm font-semibold"
+              style={{ backgroundColor: "#16a34a", color: "#FFFFFF" }}
             >
               Review Full Exam
             </Link>
@@ -119,7 +119,7 @@ function MetricTile({ label, value }: { label: string; value: string }) {
   return (
     <div className="rounded-lg bg-gray-50 p-4">
       <p style={{ color: "#000000", opacity: 0.6, fontSize: "0.875rem" }}>{label}</p>
-      <p style={{ color: "#2F4EA2", fontWeight: 700, marginTop: "0.35rem" }}>{value}</p>
+      <p className="tabular-nums" style={{ color: "#2F4EA2", fontWeight: 700, marginTop: "0.35rem", fontVariantNumeric: "tabular-nums" }}>{value}</p>
     </div>
   );
 }

@@ -37,8 +37,8 @@ export function TestWarning() {
 
             <InstructionCard
               icon={<Shield01Icon size={32} color="#2F4EA2" />}
-              title="No Cheating"
-              description="Academic integrity is crucial. Do not use external resources, calculators, or assistance during the test."
+              title="Academic Integrity"
+              description="An onscreen calculator is provided for calculation subjects (Mathematics, Physics, Chemistry). Do not use external unauthorized resources or assistance during the test."
             />
 
             <InstructionCard
@@ -69,18 +69,18 @@ export function TestWarning() {
             </ul>
           </div>
 
-          <div className="flex items-center justify-center gap-4">
+          <div className="flex flex-col sm:flex-row items-center justify-center gap-3 sm:gap-4">
             <Link
               to="/post-utme"
-              className="rounded-lg border-2 px-8 py-3 transition-colors duration-150 hover:bg-gray-50"
-              style={{ borderColor: "#2F4EA2", color: "#2F4EA2", fontWeight: 500 }}
+              className="w-full sm:w-auto min-h-[44px] inline-flex items-center justify-center rounded-lg border-2 px-8 py-3 transition-colors duration-150 hover:bg-gray-50 text-sm font-semibold"
+              style={{ borderColor: "#2F4EA2", color: "#2F4EA2" }}
             >
               Cancel
             </Link>
             <Link
               to="/test"
-              className="rounded-lg px-8 py-3 transition-opacity duration-150 hover:opacity-90"
-              style={{ backgroundColor: "#2F4EA2", color: "#FFFFFF", fontWeight: 500 }}
+              className="w-full sm:w-auto min-h-[44px] inline-flex items-center justify-center rounded-lg px-8 py-3 transition-opacity duration-150 hover:opacity-90 text-sm font-semibold"
+              style={{ backgroundColor: "#2F4EA2", color: "#FFFFFF" }}
             >
               Start Test
             </Link>

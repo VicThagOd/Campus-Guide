@@ -89,46 +89,56 @@ export function Calculator({ onClose }: CalculatorProps) {
   };
 
   return (
-    <div className="fixed bottom-6 right-6 z-50">
-      <div className="rounded-lg bg-white shadow-xl border border-gray-300 p-4 w-64">
-        <div className="flex items-center justify-between mb-4">
-          <h3 style={{ fontSize: "0.875rem", fontWeight: 600, color: "#2F4EA2" }}>
-            Calculator
-          </h3>
+    <div className="fixed bottom-4 right-4 sm:bottom-6 sm:right-6 z-50 w-[calc(100vw-2rem)] max-w-[280px]">
+      <div className="rounded-2xl bg-white shadow-2xl border border-gray-200 p-4">
+        <div className="flex items-center justify-between mb-3 pb-2 border-b border-gray-100">
+          <div className="flex items-center gap-2">
+            <span className="w-2 h-2 rounded-full" style={{ backgroundColor: "#2F4EA2" }} />
+            <h3 className="text-xs sm:text-sm font-semibold tracking-tight" style={{ color: "#2F4EA2" }}>
+              CBT Calculator
+            </h3>
+          </div>
           <button
             onClick={onClose}
-            className="text-gray-400 hover:text-gray-600 transition-colors"
+            aria-label="Close Calculator"
+            className="w-8 h-8 flex items-center justify-center rounded-lg text-gray-400 hover:text-gray-700 hover:bg-gray-100 transition-colors"
           >
             <Cancel01Icon size={18} />
           </button>
         </div>
 
-        <div className="bg-gray-100 rounded-lg p-3 mb-3 text-right">
+        <div className="bg-gray-50 border border-gray-200/80 rounded-xl p-3 mb-3 text-right">
           <input
             type="text"
             value={display}
             readOnly
-            className="w-full bg-transparent text-right text-2xl font-semibold text-gray-800 outline-none"
+            className="w-full bg-transparent text-right text-2xl font-bold text-gray-900 outline-none tabular-nums"
+            style={{
+              fontVariantNumeric: "tabular-nums",
+              fontFamily: 'ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace',
+            }}
           />
         </div>
 
-        <div className="grid grid-cols-4 gap-2">
+        <div className="grid grid-cols-4 gap-1.5 sm:gap-2">
           {/* Row 1 */}
           <button
             onClick={handleClear}
-            className="col-span-2 bg-red-500 text-white rounded px-2 py-2 text-sm font-semibold hover:bg-red-600 transition-colors"
+            className="col-span-2 min-h-[44px] bg-red-600 text-white rounded-xl text-sm font-bold hover:bg-red-700 active:scale-95 transition-all shadow-sm"
           >
             C
           </button>
           <button
             onClick={handleBackspace}
-            className="bg-orange-500 text-white rounded px-2 py-2 text-sm font-semibold hover:bg-orange-600 transition-colors"
+            aria-label="Backspace"
+            className="min-h-[44px] bg-amber-500 text-white rounded-xl text-sm font-bold hover:bg-amber-600 active:scale-95 transition-all shadow-sm"
           >
             ←
           </button>
           <button
             onClick={() => handleOperation("÷")}
-            className="bg-blue-500 text-white rounded px-2 py-2 text-sm font-semibold hover:bg-blue-600 transition-colors"
+            className="min-h-[44px] text-white rounded-xl text-base font-bold active:scale-95 transition-all shadow-sm"
+            style={{ backgroundColor: "#2F4EA2" }}
           >
             ÷
           </button>
@@ -136,25 +146,26 @@ export function Calculator({ onClose }: CalculatorProps) {
           {/* Row 2 */}
           <button
             onClick={() => handleNumber("7")}
-            className="bg-gray-200 text-gray-800 rounded px-2 py-2 font-semibold hover:bg-gray-300 transition-colors"
+            className="min-h-[44px] bg-gray-100 border border-gray-200 text-gray-900 rounded-xl text-base font-semibold hover:bg-gray-200 active:scale-95 transition-all tabular-nums"
           >
             7
           </button>
           <button
             onClick={() => handleNumber("8")}
-            className="bg-gray-200 text-gray-800 rounded px-2 py-2 font-semibold hover:bg-gray-300 transition-colors"
+            className="min-h-[44px] bg-gray-100 border border-gray-200 text-gray-900 rounded-xl text-base font-semibold hover:bg-gray-200 active:scale-95 transition-all tabular-nums"
           >
             8
           </button>
           <button
             onClick={() => handleNumber("9")}
-            className="bg-gray-200 text-gray-800 rounded px-2 py-2 font-semibold hover:bg-gray-300 transition-colors"
+            className="min-h-[44px] bg-gray-100 border border-gray-200 text-gray-900 rounded-xl text-base font-semibold hover:bg-gray-200 active:scale-95 transition-all tabular-nums"
           >
             9
           </button>
           <button
             onClick={() => handleOperation("×")}
-            className="bg-blue-500 text-white rounded px-2 py-2 text-sm font-semibold hover:bg-blue-600 transition-colors"
+            className="min-h-[44px] text-white rounded-xl text-base font-bold active:scale-95 transition-all shadow-sm"
+            style={{ backgroundColor: "#2F4EA2" }}
           >
             ×
           </button>
@@ -162,25 +173,26 @@ export function Calculator({ onClose }: CalculatorProps) {
           {/* Row 3 */}
           <button
             onClick={() => handleNumber("4")}
-            className="bg-gray-200 text-gray-800 rounded px-2 py-2 font-semibold hover:bg-gray-300 transition-colors"
+            className="min-h-[44px] bg-gray-100 border border-gray-200 text-gray-900 rounded-xl text-base font-semibold hover:bg-gray-200 active:scale-95 transition-all tabular-nums"
           >
             4
           </button>
           <button
             onClick={() => handleNumber("5")}
-            className="bg-gray-200 text-gray-800 rounded px-2 py-2 font-semibold hover:bg-gray-300 transition-colors"
+            className="min-h-[44px] bg-gray-100 border border-gray-200 text-gray-900 rounded-xl text-base font-semibold hover:bg-gray-200 active:scale-95 transition-all tabular-nums"
           >
             5
           </button>
           <button
             onClick={() => handleNumber("6")}
-            className="bg-gray-200 text-gray-800 rounded px-2 py-2 font-semibold hover:bg-gray-300 transition-colors"
+            className="min-h-[44px] bg-gray-100 border border-gray-200 text-gray-900 rounded-xl text-base font-semibold hover:bg-gray-200 active:scale-95 transition-all tabular-nums"
           >
             6
           </button>
           <button
             onClick={() => handleOperation("-")}
-            className="bg-blue-500 text-white rounded px-2 py-2 text-sm font-semibold hover:bg-blue-600 transition-colors"
+            className="min-h-[44px] text-white rounded-xl text-base font-bold active:scale-95 transition-all shadow-sm"
+            style={{ backgroundColor: "#2F4EA2" }}
           >
             −
           </button>
@@ -188,25 +200,26 @@ export function Calculator({ onClose }: CalculatorProps) {
           {/* Row 4 */}
           <button
             onClick={() => handleNumber("1")}
-            className="bg-gray-200 text-gray-800 rounded px-2 py-2 font-semibold hover:bg-gray-300 transition-colors"
+            className="min-h-[44px] bg-gray-100 border border-gray-200 text-gray-900 rounded-xl text-base font-semibold hover:bg-gray-200 active:scale-95 transition-all tabular-nums"
           >
             1
           </button>
           <button
             onClick={() => handleNumber("2")}
-            className="bg-gray-200 text-gray-800 rounded px-2 py-2 font-semibold hover:bg-gray-300 transition-colors"
+            className="min-h-[44px] bg-gray-100 border border-gray-200 text-gray-900 rounded-xl text-base font-semibold hover:bg-gray-200 active:scale-95 transition-all tabular-nums"
           >
             2
           </button>
           <button
             onClick={() => handleNumber("3")}
-            className="bg-gray-200 text-gray-800 rounded px-2 py-2 font-semibold hover:bg-gray-300 transition-colors"
+            className="min-h-[44px] bg-gray-100 border border-gray-200 text-gray-900 rounded-xl text-base font-semibold hover:bg-gray-200 active:scale-95 transition-all tabular-nums"
           >
             3
           </button>
           <button
             onClick={() => handleOperation("+")}
-            className="bg-blue-500 text-white rounded px-2 py-2 text-sm font-semibold hover:bg-blue-600 transition-colors"
+            className="min-h-[44px] text-white rounded-xl text-base font-bold active:scale-95 transition-all shadow-sm"
+            style={{ backgroundColor: "#2F4EA2" }}
           >
             +
           </button>
@@ -214,19 +227,19 @@ export function Calculator({ onClose }: CalculatorProps) {
           {/* Row 5 */}
           <button
             onClick={() => handleNumber("0")}
-            className="col-span-2 bg-gray-200 text-gray-800 rounded px-2 py-2 font-semibold hover:bg-gray-300 transition-colors"
+            className="col-span-2 min-h-[44px] bg-gray-100 border border-gray-200 text-gray-900 rounded-xl text-base font-semibold hover:bg-gray-200 active:scale-95 transition-all tabular-nums"
           >
             0
           </button>
           <button
             onClick={handleDecimal}
-            className="bg-gray-200 text-gray-800 rounded px-2 py-2 font-semibold hover:bg-gray-300 transition-colors"
+            className="min-h-[44px] bg-gray-100 border border-gray-200 text-gray-900 rounded-xl text-base font-bold hover:bg-gray-200 active:scale-95 transition-all"
           >
             .
           </button>
           <button
             onClick={handleEquals}
-            className="bg-green-500 text-white rounded px-2 py-2 text-sm font-semibold hover:bg-green-600 transition-colors"
+            className="min-h-[44px] bg-green-600 text-white rounded-xl text-base font-bold hover:bg-green-700 active:scale-95 transition-all shadow-sm"
           >
             =
           </button>

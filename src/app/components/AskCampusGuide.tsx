@@ -20,7 +20,6 @@ const CATEGORIES = [
   'Post-UTME',
   'Clearance & Freshers',
   'Accommodation',
-  'Face of Campus Guide',
   'Fees & Payments',
   'Other',
 ];
