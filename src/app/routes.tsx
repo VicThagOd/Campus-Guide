@@ -24,33 +24,10 @@ import { NotFound } from "./components/NotFound";
 import { OrganizerDashboard } from "./components/OrganizerDashboard";
 import { ResetPassword } from "./components/ResetPassword";
 
-import { PageantRegister } from "./components/PageantRegister";
-import { PageantVoting } from "./components/PageantVoting";
-
 export const router = createBrowserRouter([
   {
     path: "/",
     element: <Landing />,
-  },
-  {
-    path: "/pageant",
-    element: <PageantVoting />,
-  },
-  {
-    path: "/pageant/vote",
-    element: <PageantVoting />,
-  },
-  {
-    path: "/vote",
-    element: <PageantVoting />,
-  },
-  {
-    path: "/pageant/register",
-    element: <PageantRegister />,
-  },
-  {
-    path: "/register",
-    element: <PageantRegister />,
   },
   {
     path: "/login",

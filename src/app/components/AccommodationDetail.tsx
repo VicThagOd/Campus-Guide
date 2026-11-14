@@ -177,7 +177,7 @@ export function AccommodationDetail() {
                 <h1 className="max-w-md text-xl sm:text-2xl md:text-3xl font-bold tracking-tight" style={{ color: INK }}>
                   {listing.title}
                 </h1>
-                <p className="text-2xl sm:text-3xl font-bold tracking-tight shrink-0" style={{ color: PRIMARY }}>
+                <p className="text-2xl sm:text-3xl font-bold tracking-tight shrink-0 tabular-nums" style={{ color: PRIMARY, fontVariantNumeric: "tabular-nums" }}>
                   {formatPrice(listing.price)}
                 </p>
               </div>

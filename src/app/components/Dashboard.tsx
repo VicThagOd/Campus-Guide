@@ -47,12 +47,6 @@ const aspirantTiles = [
     icon: <PiExamDuotone size={36} color={PRIMARY} />,
   },
   {
-    label: "Face of Campus Guide (F.O.C.G)",
-    description: "Vote or register for the official campus pageantry",
-    to: "/pageant/vote",
-    icon: <RiVipCrownLine size={36} color="#D97706" />,
-  },
-  {
     label: "Aspirant Hub",
     description: "JAMB and Post-UTME services, guides and support",
     to: "/aspirant-services",
@@ -78,12 +72,6 @@ const studentTiles = [
     description: "Acceptance, clearance, fees and orientation, step by step",
     to: "/freshers",
     icon: <HiOutlineAcademicCap size={36} color={PRIMARY} />,
-  },
-  {
-    label: "Face of Campus Guide (F.O.C.G)",
-    description: "Vote or register for the official campus pageantry",
-    to: "/pageant/vote",
-    icon: <RiVipCrownLine size={36} color="#D97706" />,
   },
   {
     label: "Accommodation",

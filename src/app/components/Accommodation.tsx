@@ -133,13 +133,15 @@ export function Accommodation() {
                   className="group overflow-hidden rounded-xl border bg-white transition-colors duration-150 hover:border-[#2F4EA2]"
                   style={{ borderColor: BORDER }}
                 >
-                  <div className="relative flex h-36 items-center justify-center overflow-hidden" style={{ backgroundColor: style.band }}>
+                  <div className="relative flex aspect-[16/10] w-full items-center justify-center overflow-hidden bg-gray-100" style={{ backgroundColor: style.band }}>
                     {listing.image_urls && listing.image_urls.length > 0 ? (
                       <img
                         src={listing.image_urls[0]}
                         alt={listing.title}
-                        className="h-full w-full object-cover"
+                        className="h-full w-full object-cover transition-transform duration-200 group-hover:scale-105"
                         loading="lazy"
+                        width={400}
+                        height={250}
                       />
                     ) : (
                       style.icon
@@ -157,7 +159,7 @@ export function Accommodation() {
                     <h2 className="mb-2 text-base font-bold tracking-tight" style={{ color: INK }}>
                       {listing.title}
                     </h2>
-                    <p className="mb-3 text-2xl font-bold tracking-tight" style={{ color: PRIMARY }}>
+                    <p className="mb-3 text-2xl font-bold tracking-tight tabular-nums" style={{ color: PRIMARY, fontVariantNumeric: "tabular-nums" }}>
                       {formatPrice(listing.price)}
                     </p>
                     <div className="space-y-1.5 text-sm" style={{ color: MUTED }}>

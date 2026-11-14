@@ -56,12 +56,6 @@ const FAQ_LIST: FAQItem[] = [
     answer:
       'Yes. Campus Guide features verified off-campus student apartments, self-cons, and flatshares around Choba, Alakahia, and Delta park areas. You can view listings and book in-person verified inspections before making rent commitments.',
   },
-  {
-    id: 'focg-pageantry-eligibility',
-    question: 'Who can contest in Face of Campus Guide (F.O.C.G)?',
-    answer:
-      'Any registered student or aspirant of UNIPORT can register for Face of Campus Guide (F.O.C.G) in either the Mr Campus Guide or Miss Campus Guide category. Registration is flat ₦1,000 and voting is open to all university students.',
-  },
 ];
 
 interface Question {

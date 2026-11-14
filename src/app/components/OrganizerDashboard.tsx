@@ -1,11 +1,8 @@
 import { useEffect, useMemo, useState } from "react";
 import { Alert02Icon, CheckmarkCircle02Icon, Loading01Icon, Ticket01Icon } from "hugeicons-react";
-import { RiVipCrownLine } from "react-icons/ri";
-import { useSearchParams } from "react-router-dom";
 import { supabase } from "../../lib/supabase";
 import { PublicShell } from "./PublicShell";
 import { SEO } from "./SEO";
-import { AdminPageantManager } from "./AdminPageantManager";
 
 type EventRow = {
   id: string;
@@ -36,9 +33,6 @@ function currency(amount: number) {
 }
 
 export function OrganizerDashboard() {
-  const [searchParams, setSearchParams] = useSearchParams();
-  const initialSection = (searchParams.get("tab") as "pageant" | "events") || "pageant";
-  const [mainSection, setMainSection] = useState<"pageant" | "events">(initialSection);
   const [code, setCode] = useState("");
   const [submittedCode, setSubmittedCode] = useState("");
   const [events, setEvents] = useState<EventRow[]>([]);
@@ -149,7 +143,10 @@ export function OrganizerDashboard() {
           : `Check-in reverted for ${ticket.purchaser_name || "attendee"}.`,
       });
     } catch (err: any) {
-      alert(err?.message || "Failed to update check-in status.");
+      setVerifyMsg({
+        type: "warning",
+        text: err?.message || "Failed to update check-in status.",
+      });
     } finally {
       setVerifyingId(null);
     }
@@ -171,46 +168,9 @@ export function OrganizerDashboard() {
 
   return (
     <PublicShell backTo="/events" backLabel="Back to events">
-      <SEO title="Organizer & Admin Dashboard" description="Monitor pageantry votes, contestants, event sales, ticket tiers, and check-ins." />
+      <SEO title="Event Organizer Dashboard" description="Monitor event sales, ticket tiers, gate passes, and check-ins." />
       <div className="mx-auto max-w-6xl px-4 py-8 space-y-6">
-        {/* Main Tab Navigation */}
-        <div className="flex bg-gray-100 p-1.5 rounded-2xl border border-gray-200 max-w-md">
-          <button
-            onClick={() => {
-              setMainSection("pageant");
-              setSearchParams({ tab: "pageant" });
-            }}
-            className={`flex-1 py-2.5 px-4 rounded-xl text-xs sm:text-sm font-bold flex items-center justify-center gap-2 transition-all ${
-              mainSection === "pageant"
-                ? "bg-white text-[#2F4EA2] shadow-sm border border-gray-200"
-                : "text-gray-600 hover:text-gray-900"
-            }`}
-          >
-            <RiVipCrownLine className="w-4 h-4 text-amber-500" />
-            <span>Face of Campus Guide (F.O.C.G)</span>
-          </button>
-
-          <button
-            onClick={() => {
-              setMainSection("events");
-              setSearchParams({ tab: "events" });
-            }}
-            className={`flex-1 py-2.5 px-4 rounded-xl text-xs sm:text-sm font-bold flex items-center justify-center gap-2 transition-all ${
-              mainSection === "events"
-                ? "bg-white text-[#2F4EA2] shadow-sm border border-gray-200"
-                : "text-gray-600 hover:text-gray-900"
-            }`}
-          >
-            <Ticket01Icon size={16} />
-            <span>Event Ticket Sales</span>
-          </button>
-        </div>
-
-        {mainSection === "pageant" ? (
-          <AdminPageantManager />
-        ) : (
-          <>
-            <div className="rounded-2xl border bg-white p-6" style={{ borderColor: "#BFC3C6" }}>
+        <div className="rounded-2xl border bg-white p-6" style={{ borderColor: "#BFC3C6" }}>
               <div className="flex flex-col gap-4 md:flex-row md:items-end md:justify-between">
                 <div>
                   <h1 className="text-3xl font-bold tracking-tight" style={{ color: "#111827" }}>
@@ -505,8 +465,6 @@ export function OrganizerDashboard() {
                 Organizer code is saved in this browser for quick access.
               </p>
             ) : null}
-          </>
-        )}
       </div>
     </PublicShell>
   );

@@ -59,12 +59,6 @@ function CampusGuideLogo({ size = 40, className = "" }: { size?: number; classNa
 
 const ecosystemCards = [
   {
-    icon: <RiVipCrownLine size={22} color="#D97706" />,
-    title: "Face of Campus Guide (F.O.C.G)",
-    text: "Official Pageantry & Student Voting",
-    to: "/pageant/vote",
-  },
-  {
     icon: <HiOutlineMegaphone size={22} color={PRIMARY} />,
     title: "UNIPORT Updates",
     text: "Verified news and what to do",
@@ -350,7 +344,6 @@ export function Landing() {
             </p>
             <nav className="flex flex-wrap items-center justify-center gap-x-8 gap-y-3">
               {[
-                { label: "Face of Campus Guide (F.O.C.G)", to: "/pageant/vote" },
                 { label: "About", to: "/about" },
                 { label: "Contact", to: "/contact" },
                 { label: "Log In", to: "/login" },

@@ -257,7 +257,7 @@ export function TestInterface() {
             </div>
             <div className="flex items-center gap-2 bg-blue-50 px-3 py-1.5 rounded-lg shrink-0" style={{ color: "#2F4EA2", fontWeight: 700 }}>
               <Clock01Icon size={18} />
-              <span className="font-mono text-sm sm:text-base">
+              <span className="font-mono text-sm sm:text-base tabular-nums" style={{ fontVariantNumeric: "tabular-nums" }}>
                 {String(minutes).padStart(2, "0")}:{String(seconds).padStart(2, "0")}
               </span>
             </div>
@@ -268,7 +268,7 @@ export function TestInterface() {
               <span style={{ color: "#000000", opacity: 0.7 }}>
                 Question {currentQuestion + 1} of {testQuestions.length}
               </span>
-              <span style={{ color: "#2F4EA2", fontWeight: 600 }}>
+              <span className="tabular-nums" style={{ color: "#2F4EA2", fontWeight: 600, fontVariantNumeric: "tabular-nums" }}>
                 {answeredCount} answered, {unansweredCount} left
               </span>
             </div>
@@ -293,7 +293,7 @@ export function TestInterface() {
             {isCalculationQuestion(current.subject) && (
               <div className="mb-4 p-3 bg-blue-50 rounded-lg border-l-4 border-blue-500">
                 <p style={{ fontSize: "0.75rem", color: "#2F4EA2", fontWeight: 500 }}>
-                  💡 Calculator available - Tap Calculator below
+                  Calculator available: Tap Calculator below
                 </p>
               </div>
             )}
@@ -303,7 +303,7 @@ export function TestInterface() {
                 <button
                   key={index}
                   onClick={() => handleSelectAnswer(index)}
-                  className="w-full rounded-xl border-2 px-4 sm:px-6 py-3 sm:py-3.5 text-left transition-all text-xs sm:text-sm flex items-start gap-2.5"
+                  className="w-full min-h-[44px] rounded-xl border-2 px-4 sm:px-6 py-3 sm:py-3.5 text-left transition-all text-xs sm:text-sm flex items-start gap-2.5"
                   style={{
                     backgroundColor: selectedAnswers[currentQuestion] === String.fromCharCode(65 + index) ? "#2F4EA2" : "#FFFFFF",
                     color: selectedAnswers[currentQuestion] === String.fromCharCode(65 + index) ? "#FFFFFF" : "#000000",
@@ -323,16 +323,19 @@ export function TestInterface() {
             {isCalculationQuestion(current.subject) && (
               <button
                 onClick={() => setShowCalculator(true)}
-                className="rounded-lg px-3.5 sm:px-4 py-2 sm:py-2.5 transition-all text-xs sm:text-sm font-medium"
-                style={{ backgroundColor: "#7c3aed", color: "#FFFFFF" }}
+                className="inline-flex items-center gap-1.5 rounded-lg px-3.5 sm:px-4 py-2 sm:py-2.5 transition-all text-xs sm:text-sm font-semibold"
+                style={{ backgroundColor: "#2F4EA2", color: "#FFFFFF" }}
               >
-                🧮 Calculator
+                <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 7h6m0 10v-3m-3 3h.01M9 17h.01M9 14h.01M12 14h.01M15 11h.01M12 11h.01M9 11h.01M7 21h10a2 2 0 002-2V5a2 2 0 00-2-2H7a2 2 0 00-2 2v14a2 2 0 002 2z" />
+                </svg>
+                Calculator
               </button>
             )}
             <button
               onClick={() => setCurrentQuestion((value) => Math.max(0, value - 1))}
               disabled={currentQuestion === 0}
-              className="rounded-lg border-2 px-4 sm:px-6 py-2 sm:py-2.5 transition-all disabled:opacity-40 text-xs sm:text-sm font-semibold"
+              className="min-h-[44px] rounded-lg border-2 px-4 sm:px-6 py-2 sm:py-2.5 transition-all disabled:opacity-40 text-xs sm:text-sm font-semibold"
               style={{ borderColor: "#2F4EA2", color: "#2F4EA2" }}
             >
               Previous
@@ -341,7 +344,7 @@ export function TestInterface() {
             {currentQuestion < testQuestions.length - 1 ? (
               <button
                 onClick={() => setCurrentQuestion((value) => Math.min(testQuestions.length - 1, value + 1))}
-                className="rounded-lg px-5 sm:px-6 py-2 sm:py-2.5 transition-all text-xs sm:text-sm font-semibold"
+                className="min-h-[44px] rounded-lg px-5 sm:px-6 py-2 sm:py-2.5 transition-all text-xs sm:text-sm font-semibold"
                 style={{ backgroundColor: "#2F4EA2", color: "#FFFFFF" }}
               >
                 Next
@@ -349,7 +352,7 @@ export function TestInterface() {
             ) : (
               <button
                 onClick={handleSubmitClick}
-                className="rounded-lg px-5 sm:px-6 py-2 sm:py-2.5 transition-all text-xs sm:text-sm font-semibold"
+                className="min-h-[44px] rounded-lg px-5 sm:px-6 py-2 sm:py-2.5 transition-all text-xs sm:text-sm font-semibold"
                 style={{ backgroundColor: "#ce0404", color: "#FFFFFF" }}
               >
                 Submit Test
@@ -362,16 +365,17 @@ export function TestInterface() {
           <p className="text-center text-xs sm:text-sm font-semibold" style={{ color: "#111827" }}>
             Question Navigator
           </p>
-          <div className="mt-3 flex flex-wrap justify-center gap-1.5 sm:gap-2">
+          <div className="mt-3 flex flex-wrap justify-center gap-2">
             {testQuestions.map((_, index) => (
               <button
                 key={index}
                 onClick={() => setCurrentQuestion(index)}
-                className="h-8 w-8 sm:h-9 sm:w-9 rounded-lg transition-all text-xs font-semibold"
+                className="min-h-[44px] min-w-[44px] h-11 w-11 rounded-xl transition-all text-sm font-semibold flex items-center justify-center tabular-nums"
                 style={{
                   backgroundColor: selectedAnswers[index] !== "" ? "#2F4EA2" : currentQuestion === index ? "#BFC3C6" : "#FFFFFF",
                   color: selectedAnswers[index] !== "" || currentQuestion === index ? "#FFFFFF" : "#000000",
                   border: "1px solid #BFC3C6",
+                  fontVariantNumeric: "tabular-nums",
                 }}
               >
                 {index + 1}
@@ -381,7 +385,7 @@ export function TestInterface() {
           <div className="mt-4 flex justify-center">
             <button
               onClick={handleSubmitClick}
-              className="w-full sm:w-auto rounded-lg px-6 py-2.5 transition-all text-xs sm:text-sm font-semibold"
+              className="w-full sm:w-auto min-h-[44px] rounded-lg px-6 py-2.5 transition-all text-xs sm:text-sm font-semibold"
               style={{ backgroundColor: "#ce0404", color: "#FFFFFF" }}
             >
               Submit Test
