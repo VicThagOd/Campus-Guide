@@ -19,6 +19,7 @@ import {
   AVAILABLE_SUBJECT_SLUGS,
 } from "../../lib/jambGenerator";
 import { getJambDailyLeaderboard, JambLeaderboardEntry } from "../../lib/jambService";
+import { fetchUserAccess, isCbtAccessExpired } from "../../lib/userAccess";
 import { getFirstName } from "../../../lib/userDisplay";
 import { CourseAvatar } from "./CourseAvatar";
 import {
@@ -210,9 +211,50 @@ export function JambLobby() {
   const [isLaunchingExam, setIsLaunchingExam] = useState(false);
   const [showFullMockWarning, setShowFullMockWarning] = useState(false);
   const [dontShowMockWarningAgain, setDontShowMockWarningAgain] = useState(false);
+  const [hasJambAccess, setHasJambAccess] = useState(false);
+  const [accessLoaded, setAccessLoaded] = useState(false);
+  const [showPaywallModal, setShowPaywallModal] = useState(false);
+
+  useEffect(() => {
+    let active = true;
+    if (!user?.id) {
+      setHasJambAccess(false);
+      setAccessLoaded(true);
+      return;
+    }
+    fetchUserAccess(user.id)
+      .then((acc) => {
+        if (!active) return;
+        const activeJamb = Boolean(acc.jamb_access && !isCbtAccessExpired(acc.jamb_expires_at ?? null));
+        setHasJambAccess(activeJamb);
+        setAccessLoaded(true);
+      })
+      .catch(() => {
+        if (!active) return;
+        setHasJambAccess(false);
+        setAccessLoaded(true);
+      });
+    return () => {
+      active = false;
+    };
+  }, [user?.id, view]);
+
+  const requireJambAccess = (): boolean => {
+    if (!accessLoaded) return false;
+    if (!hasJambAccess) {
+      setShowPaywallModal(true);
+      return false;
+    }
+    return true;
+  };
+
+  const handleTabChange = (tab: JambTab) => {
+    if (tab === "teacher" && !requireJambAccess()) return;
+    setView(tab);
+  };
 
   const launchFullMockNow = async () => {
-    if (isLaunchingExam) return;
+    if (isLaunchingExam || !requireJambAccess()) return;
     setIsLaunchingExam(true);
     try {
       const exam = await generateJambMockExamAsync(course, selectedSubjects);
@@ -223,7 +265,7 @@ export function JambLobby() {
   };
 
   const handleStartFullMock = () => {
-    if (isLaunchingExam) return;
+    if (isLaunchingExam || !requireJambAccess()) return;
     const skipWarning = localStorage.getItem("cg_skip_jamb_mock_warning") === "true";
     if (skipWarning) {
       launchFullMockNow();
@@ -244,7 +286,7 @@ export function JambLobby() {
   };
 
   const handleStartYearPractice = async () => {
-    if (isLaunchingExam) return;
+    if (isLaunchingExam || !requireJambAccess()) return;
     setIsLaunchingExam(true);
     try {
       const exam = await generateYearExamAsync(
@@ -261,7 +303,7 @@ export function JambLobby() {
   };
 
   const handleStartCustomDrill = async () => {
-    if (customSubjects.length === 0 || isLaunchingExam) return;
+    if (customSubjects.length === 0 || isLaunchingExam || !requireJambAccess()) return;
     setIsLaunchingExam(true);
     try {
       const exam = await generateCustomDrillAsync(
@@ -317,7 +359,7 @@ export function JambLobby() {
       <div className="min-h-screen bg-[#F7F8FA]">
         <JambDesktopHeader
           activeTab="analytics"
-          onChangeTab={(tab: JambTab) => setView(tab)}
+          onChangeTab={handleTabChange}
           candidateName={candidateName}
           candidateCourse={course}
         />
@@ -329,7 +371,7 @@ export function JambLobby() {
             setView("teacher");
           }}
         />
-        <JambBottomNav activeTab="analytics" onChangeTab={(tab: JambTab) => setView(tab)} />
+        <JambBottomNav activeTab="analytics" onChangeTab={handleTabChange} />
       </div>
     );
   }
@@ -340,7 +382,7 @@ export function JambLobby() {
       <div className="min-h-screen bg-[#F7F8FA]">
         <JambDesktopHeader
           activeTab="lobby"
-          onChangeTab={(tab: JambTab) => setView(tab)}
+          onChangeTab={handleTabChange}
           candidateName={candidateName}
           candidateCourse={course}
         />
@@ -358,7 +400,7 @@ export function JambLobby() {
             }
           }}
         />
-        <JambBottomNav activeTab="lobby" onChangeTab={(tab: JambTab) => setView(tab)} />
+        <JambBottomNav activeTab="lobby" onChangeTab={handleTabChange} />
       </div>
     );
   }
@@ -369,7 +411,7 @@ export function JambLobby() {
       <div className="min-h-screen bg-[#F7F8FA]">
         <JambDesktopHeader
           activeTab="teacher"
-          onChangeTab={(tab: JambTab) => setView(tab)}
+          onChangeTab={handleTabChange}
           candidateName={candidateName}
           candidateCourse={course}
         />
@@ -380,7 +422,7 @@ export function JambLobby() {
           initialReviewQuestion={incomingReviewQ}
           onReturnToReview={incomingReviewQ ? () => navigate(-1) : undefined}
         />
-        <JambBottomNav activeTab="teacher" onChangeTab={(tab: JambTab) => setView(tab)} />
+        <JambBottomNav activeTab="teacher" onChangeTab={handleTabChange} />
       </div>
     );
   }
@@ -391,7 +433,7 @@ export function JambLobby() {
       <div className="min-h-screen bg-[#F7F8FA]">
         <JambDesktopHeader
           activeTab="profile"
-          onChangeTab={(tab: JambTab) => setView(tab)}
+          onChangeTab={handleTabChange}
           candidateName={candidateName}
           candidateCourse={course}
         />
@@ -403,7 +445,7 @@ export function JambLobby() {
             if (!hasChangedCombo) setView("subjects");
           }}
         />
-        <JambBottomNav activeTab="profile" onChangeTab={(tab: JambTab) => setView(tab)} />
+        <JambBottomNav activeTab="profile" onChangeTab={handleTabChange} />
       </div>
     );
   }
@@ -433,7 +475,7 @@ export function JambLobby() {
       {/* Desktop Header for PC viewports */}
       <JambDesktopHeader
         activeTab="lobby"
-        onChangeTab={(tab: JambTab) => setView(tab)}
+        onChangeTab={handleTabChange}
         candidateName={candidateName}
         candidateCourse={course}
       />
@@ -534,7 +576,7 @@ export function JambLobby() {
               <div className="grid grid-cols-1 md:grid-cols-12 gap-4">
                 {/* Custom Exam (Col 7) */}
                 <div
-                  onClick={() => setShowCustomModal(true)}
+                  onClick={() => { if (requireJambAccess()) setShowCustomModal(true); }}
                   className="md:col-span-7 p-5 rounded-2xl bg-white border border-[#BFC3C6] flex flex-col justify-between hover:border-[#2F4EA2] transition-all cursor-pointer group"
                 >
                   <div className="space-y-2">
@@ -554,7 +596,7 @@ export function JambLobby() {
                       type="button"
                       onClick={(e) => {
                         e.stopPropagation();
-                        setShowCustomModal(true);
+                        if (requireJambAccess()) setShowCustomModal(true);
                       }}
                       className="px-4 py-2 rounded-xl bg-[#2F4EA2] text-white text-xs font-bold hover:bg-blue-800 transition-colors cursor-pointer"
                     >
@@ -567,7 +609,7 @@ export function JambLobby() {
                 <div className="md:col-span-5 space-y-3 flex flex-col justify-between">
                   {/* Past Papers by Year */}
                   <div
-                    onClick={() => setShowYearModal(true)}
+                    onClick={() => { if (requireJambAccess()) setShowYearModal(true); }}
                     className="p-4 rounded-2xl bg-white border border-[#BFC3C6] flex items-center justify-between hover:border-[#2F4EA2] transition-all cursor-pointer group"
                   >
                     <div className="flex items-center gap-3">
@@ -584,7 +626,7 @@ export function JambLobby() {
 
                   {/* Prescribed Texts */}
                   <div
-                    onClick={() => setView("texts")}
+                    onClick={() => { if (requireJambAccess()) setView("texts"); }}
                     className="p-4 rounded-2xl bg-white border border-[#BFC3C6] flex items-center justify-between hover:border-[#2F4EA2] transition-all cursor-pointer group"
                   >
                     <div className="flex items-center gap-3">
@@ -687,7 +729,7 @@ export function JambLobby() {
       </main>
 
       {/* Floating Bottom Nav for mobile viewports */}
-      <JambBottomNav activeTab="lobby" onChangeTab={(tab: JambTab) => setView(tab)} />
+      <JambBottomNav activeTab="lobby" onChangeTab={handleTabChange} />
 
       {/* Past Papers by Year Modal (Zero Question Count Leaks) */}
       <AlertDialog open={showYearModal} onOpenChange={setShowYearModal}>
@@ -893,6 +935,32 @@ export function JambLobby() {
               className="bg-[#2F4EA2] hover:bg-blue-800 text-white cursor-pointer"
             >
               Start Mock Exam
+            </AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
+
+      {/* JAMB UTME Subscription Paywall */}
+      <AlertDialog open={showPaywallModal} onOpenChange={setShowPaywallModal}>
+        <AlertDialogContent className="bg-white border border-gray-200 max-w-md">
+          <AlertDialogHeader>
+            <AlertDialogTitle className="text-base font-bold text-[#111827]">
+              UTME Subscription Required
+            </AlertDialogTitle>
+            <AlertDialogDescription className="text-xs text-gray-600 pt-1">
+              Subscribe for ₦1,000/month or redeem a JAMB access code in your Profile to unlock full mocks, past papers, prescribed texts, and Tammy AI.
+            </AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter>
+            <AlertDialogCancel className="cursor-pointer">Cancel</AlertDialogCancel>
+            <AlertDialogAction
+              onClick={() => {
+                setShowPaywallModal(false);
+                setView("profile");
+              }}
+              className="bg-[#2F4EA2] hover:bg-blue-800 text-white cursor-pointer"
+            >
+              Unlock Access
             </AlertDialogAction>
           </AlertDialogFooter>
         </AlertDialogContent>

@@ -14,7 +14,7 @@ type AvailabilityStatus = 'idle' | 'checking' | 'available' | 'taken' | 'error';
 export function Login() {
   const location = useLocation();
   const navigate = useNavigate();
-  const { login, signup, resetPasswordForEmail } = useAuth();
+  const { login, signup, resendConfirmationEmail, resetPasswordForEmail } = useAuth();
 
   const [mode, setMode] = useState<Mode>(location.state?.isSignup ? 'signup' : 'login');
   const [step, setStep] = useState<Step>(location.state?.isSignup ? 'role' : 'form');
@@ -31,6 +31,32 @@ export function Login() {
   const [showPassword, setShowPassword] = useState(false);
   const [usernameStatus, setUsernameStatus] = useState<AvailabilityStatus>('idle');
   const [signedUpEmail, setSignedUpEmail] = useState<string | null>(null);
+  const [resendCooldown, setResendCooldown] = useState(0);
+  const [resendFeedback, setResendFeedback] = useState<{ type: 'ok' | 'err'; text: string } | null>(null);
+  const [resending, setResending] = useState(false);
+
+  useEffect(() => {
+    if (resendCooldown <= 0) return;
+    const timer = window.setInterval(() => {
+      setResendCooldown((prev) => (prev <= 1 ? 0 : prev - 1));
+    }, 1000);
+    return () => window.clearInterval(timer);
+  }, [resendCooldown]);
+
+  const handleResendConfirmation = async () => {
+    if (!signedUpEmail || resending || resendCooldown > 0) return;
+    setResending(true);
+    setResendFeedback(null);
+    try {
+      await resendConfirmationEmail(signedUpEmail);
+      setResendFeedback({ type: 'ok', text: 'Confirmation email resent. Check your inbox and spam folder.' });
+      setResendCooldown(60);
+    } catch (err: any) {
+      setResendFeedback({ type: 'err', text: err?.message || 'Could not resend email right now.' });
+    } finally {
+      setResending(false);
+    }
+  };
 
   const debounceRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
@@ -299,6 +325,7 @@ export function Login() {
             <button
               onClick={() => {
                 setSignedUpEmail(null);
+                setResendFeedback(null);
                 setMode('login');
                 setPassword('');
                 setError('');
@@ -310,8 +337,27 @@ export function Login() {
               Go to Log In
             </button>
 
+            <button
+              type="button"
+              onClick={handleResendConfirmation}
+              disabled={resending || resendCooldown > 0}
+              className="mt-3 w-full rounded-xl border border-[#BFC3C6] bg-white py-2.5 text-xs font-semibold text-[#2F4EA2] hover:border-[#2F4EA2] disabled:opacity-50 transition-colors cursor-pointer"
+            >
+              {resending
+                ? 'Resending...'
+                : resendCooldown > 0
+                ? `Resend email in ${resendCooldown}s`
+                : 'Resend confirmation email'}
+            </button>
+
+            {resendFeedback && (
+              <p className={`mt-3 text-xs font-medium ${resendFeedback.type === 'ok' ? 'text-emerald-700' : 'text-red-600'}`}>
+                {resendFeedback.text}
+              </p>
+            )}
+
             <p className="mt-4 text-xs text-gray-500">
-              Didn't receive the email? Check your spam folder or try again later.
+              Didn't receive the email? Check your spam folder.
             </p>
           </div>
         </div>

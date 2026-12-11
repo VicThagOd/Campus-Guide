@@ -5,6 +5,7 @@ import { useEffect, useState, useMemo } from "react";
 import { useNavigate, useLocation } from "react-router-dom";
 import { useAuth } from "../../../context/AuthContext";
 import { supabase } from "../../lib/supabaseClient";
+import { fetchUserAccess, isCbtAccessExpired } from "../../lib/userAccess";
 import {
   JambActiveExam,
   JambQuestion,
@@ -32,6 +33,20 @@ export function JambExam() {
   const { profile, user } = useAuth();
   const navigate = useNavigate();
   const location = useLocation();
+
+  useEffect(() => {
+    if (!user?.id) return;
+    fetchUserAccess(user.id)
+      .then((acc) => {
+        const activeJamb = Boolean(acc.jamb_access && !isCbtAccessExpired(acc.jamb_expires_at ?? null));
+        if (!activeJamb) {
+          navigate("/jamb", { replace: true });
+        }
+      })
+      .catch(() => {
+        navigate("/jamb", { replace: true });
+      });
+  }, [user?.id, navigate]);
 
   // Load exam passed from Lobby/Home or generate default from student's signup course
   const course = profile?.course || "Medicine & Surgery";

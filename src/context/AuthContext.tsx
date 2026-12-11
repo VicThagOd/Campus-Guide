@@ -28,6 +28,7 @@ interface AuthContextType {
   loading: boolean;
   login: (email: string, password: string) => Promise<void>;
   signup: (data: SignupData) => Promise<{ requiresEmailConfirmation: boolean }>;
+  resendConfirmationEmail: (email: string) => Promise<void>;
   logout: () => Promise<void>;
   resetPasswordForEmail: (email: string) => Promise<void>;
 }
@@ -174,10 +175,14 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     if (!emailCheck.valid) {
       throw new Error(emailCheck.error || "Please use a verified email provider.");
     }
+    const safeOrigin = ALLOWED_APP_ORIGINS.has(window.location.origin)
+      ? window.location.origin
+      : 'https://campusguide.ng';
     const { data: authData, error } = await supabase.auth.signUp({
       email: data.email,
       password: data.password,
       options: {
+        emailRedirectTo: `${safeOrigin}/login`,
         data: {
           name: data.name,
           username: data.username,
@@ -188,10 +193,32 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       },
     });
     if (error) throw new Error(error.message);
+    if (
+      authData.user &&
+      Array.isArray(authData.user.identities) &&
+      authData.user.identities.length === 0
+    ) {
+      throw new Error("An account already exists with this email address. Please log in or reset your password.");
+    }
     if (data.email_opt_in) {
       await supabase.from('newsletter_subscribers').insert({ email: data.email }).select();
     }
     return { requiresEmailConfirmation: !authData.session };
+  };
+
+  const resendConfirmationEmail = async (email: string) => {
+    if (!hasSupabaseEnv) throw new Error("Supabase environment variables are missing.");
+    const safeOrigin = ALLOWED_APP_ORIGINS.has(window.location.origin)
+      ? window.location.origin
+      : 'https://campusguide.ng';
+    const { error } = await supabase.auth.resend({
+      type: 'signup',
+      email,
+      options: {
+        emailRedirectTo: `${safeOrigin}/login`,
+      },
+    });
+    if (error) throw new Error(error.message);
   };
 
   const logout = async () => {
@@ -219,7 +246,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   };
 
   return (
-    <AuthContext.Provider value={{ user, profile, loading, login, signup, logout, resetPasswordForEmail }}>
+    <AuthContext.Provider value={{ user, profile, loading, login, signup, resendConfirmationEmail, logout, resetPasswordForEmail }}>
       {children}
     </AuthContext.Provider>
   );

@@ -64,6 +64,23 @@ Deno.serve(async (req: Request) => {
       });
     }
 
+    const { data: accessRow } = await supabase
+      .from("user_access")
+      .select("jamb_access, jamb_expires_at")
+      .eq("user_id", authData.user.id)
+      .maybeSingle();
+
+    const hasActiveJamb =
+      Boolean(accessRow?.jamb_access) &&
+      (!accessRow?.jamb_expires_at || Date.now() < new Date(accessRow.jamb_expires_at).getTime());
+
+    if (!hasActiveJamb) {
+      return new Response(JSON.stringify({ error: "Active UTME subscription required to use Tammy AI." }), {
+        status: 403,
+        headers: { ...corsHeaders, "Content-Type": "application/json" },
+      });
+    }
+
     const { data: allowed } = await supabase.rpc("check_tammy_rate_limit", {
       p_user_id: authData.user.id,
       p_limit: 20,
