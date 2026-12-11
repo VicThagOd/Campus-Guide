@@ -34,7 +34,6 @@ import {
 } from "../ui/alert-dialog";
 import { JambSubjectIcon } from "./JambSubjectIcons";
 import { JambBottomNav, JambTab } from "./JambBottomNav";
-import { JambOnboardingSplash } from "./JambOnboardingSplash";
 import { JambSubjectSelector } from "./JambSubjectSelector";
 import { JambAnalyticsView } from "./JambAnalyticsView";
 import { JambAiTeacherView } from "./JambAiTeacherView";
@@ -43,7 +42,7 @@ import { JambDesktopHeader } from "./JambDesktopHeader";
 import { JambPrescribedTexts } from "./JambPrescribedTexts";
 import { BackButton } from "../BackButton";
 
-type ViewMode = "splash" | "subjects" | "lobby" | "analytics" | "teacher" | "profile" | "texts";
+type ViewMode = "subjects" | "lobby" | "analytics" | "teacher" | "profile" | "texts";
 
 export function JambLobby() {
   const { profile, user } = useAuth();
@@ -53,7 +52,11 @@ export function JambLobby() {
   const [tammyFocusTopic, setTammyFocusTopic] = useState<{ subject: string; topic: string } | null>(null);
 
   const [selectedCourse, setSelectedCourse] = useState<string>(() => {
-    return localStorage.getItem("cg_jamb_course") || profile?.course || "";
+    const stored = localStorage.getItem("cg_jamb_course") || "";
+    if (stored && !/post\s*utme\s*candidate/i.test(stored)) return stored;
+    const profCourse = profile?.course || "";
+    if (profCourse && !/post\s*utme\s*candidate/i.test(profCourse)) return profCourse;
+    return "";
   });
   const course = selectedCourse || "Medicine & Surgery";
   const defaultSlugs = getFacultySubjectCombination(course);
@@ -89,9 +92,8 @@ export function JambLobby() {
     if (incomingReviewQ) return "teacher";
     const onboarded = localStorage.getItem("cg_jamb_onboarded");
     const storedCourse = localStorage.getItem("cg_jamb_course");
-    const welcomeSeen = localStorage.getItem("cg_jamb_welcome_seen") === "true";
-    if (onboarded && storedCourse) return "lobby";
-    return welcomeSeen ? "subjects" : "splash";
+    if (onboarded && storedCourse && !/post\s*utme\s*candidate/i.test(storedCourse)) return "lobby";
+    return "subjects";
   });
 
   // Year Selection Practice State
@@ -152,21 +154,9 @@ export function JambLobby() {
         localStorage.setItem("cg_jamb_onboarded", "true");
         localStorage.setItem("cg_jamb_welcome_seen", "true");
       } catch {}
-      setView((prev) => (prev === "splash" ? "lobby" : prev));
-    } else if (meta.jamb_welcome_seen) {
-      setView((prev) => (prev === "splash" ? "subjects" : prev));
+      setView((prev) => (prev === "subjects" ? "lobby" : prev));
     }
   }, [user]);
-
-  const handleCompleteOnboarding = () => {
-    try {
-      localStorage.setItem("cg_jamb_welcome_seen", "true");
-    } catch {}
-    if (user) {
-      supabase.auth.updateUser({ data: { jamb_welcome_seen: true } }).catch(() => {});
-    }
-    setView("subjects");
-  };
 
   const handleSaveCombination = (subjects: string[], chosenCourse?: string) => {
     const finalCourse = chosenCourse || course;
@@ -329,15 +319,6 @@ export function JambLobby() {
     }
   };
 
-  // View: Onboarding Splash
-  if (view === "splash") {
-    return (
-      <div className="min-h-screen bg-[#F7F8FA] flex items-center justify-center py-6 px-4">
-        <JambOnboardingSplash onContinue={handleCompleteOnboarding} />
-      </div>
-    );
-  }
-
   // View: Subject Combination Selection
   if (view === "subjects") {
     return (
@@ -346,7 +327,13 @@ export function JambLobby() {
           selectedSubjects={selectedSubjects}
           onChangeSubjects={setSelectedSubjects}
           initialCourse={selectedCourse}
-          onBack={() => setView(localStorage.getItem("cg_jamb_onboarded") && selectedCourse ? "lobby" : "splash")}
+          onBack={() => {
+            if (localStorage.getItem("cg_jamb_onboarded") && selectedCourse) {
+              setView("lobby");
+            } else {
+              navigate("/dashboard");
+            }
+          }}
           onContinue={(chosenCourse) => handleSaveCombination(selectedSubjects, chosenCourse)}
         />
       </div>

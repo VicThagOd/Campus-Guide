@@ -117,11 +117,16 @@ export function JambSubjectSelector({
   onBack,
   onContinue,
 }: JambSubjectSelectorProps) {
+  const resolveValidCourse = (candidate?: string | null) => {
+    const trimmed = (candidate || "").trim();
+    return trimmed && EXTENDED_JAMB_COURSES[trimmed] ? trimmed : "";
+  };
+
   const [selectedCourse, setSelectedCourse] = useState<string>(() => {
-    return initialCourse || localStorage.getItem("cg_jamb_course") || "";
+    return resolveValidCourse(initialCourse) || resolveValidCourse(localStorage.getItem("cg_jamb_course"));
   });
   const [courseQuery, setCourseQuery] = useState<string>(() => {
-    return initialCourse || localStorage.getItem("cg_jamb_course") || "";
+    return resolveValidCourse(initialCourse) || resolveValidCourse(localStorage.getItem("cg_jamb_course"));
   });
   const [dropdownOpen, setDropdownOpen] = useState(false);
   const [expandedSlug, setExpandedSlug] = useState<string | null>(null);
