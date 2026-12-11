@@ -26,14 +26,14 @@ export const whatsappMessages = {
   postUtmeHelp: () =>
     `Hello Campus Guide! I need assistance with UNIPORT Post-UTME preparation, past questions, and CBT practice tests. Please help me get started.`,
 
+  jambHelp: () =>
+    `Hello Campus Guide! I need assistance with JAMB UTME CBT practice, subject combination, or exam prep.`,
+
   aspirantService: (service: string) =>
     `Hello Campus Guide! I would like assistance with: ${service}.\n\nPlease guide me through the requirements and process.`,
 
   freshersHelp: () =>
     `Hello Campus Guide! I am a newly admitted student and I need guidance with UNIPORT acceptance fees, document verification, and physical clearance.`,
-
-  pageantInquiry: () =>
-    `Hello Campus Guide! I have an inquiry regarding Face of Campus Guide (F.O.C.G) pageantry, registration, or student voting.`,
 
   generalInquiry: () =>
     `Hello Campus Guide! I have a question about UNIPORT admissions, campus life, and student services. Could you please help me?`,

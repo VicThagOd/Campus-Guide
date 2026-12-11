@@ -227,7 +227,7 @@ export function OrganizerDashboard() {
                 </div>
 
                 {/* Gate Ticket Verification Scanner */}
-                <div className="rounded-2xl border border-blue-200 bg-blue-50/50 p-6 shadow-sm">
+                <div className="rounded-2xl border border-blue-200 bg-blue-50/50 p-6">
                   <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 mb-4">
                     <div>
                       <h3 className="text-lg font-bold text-gray-900 flex items-center gap-2">
@@ -284,7 +284,7 @@ export function OrganizerDashboard() {
                   {verifyQuery.trim() && (
                     <div className="mt-4">
                       {scannedTicket ? (
-                        <div className="rounded-xl border border-gray-200 bg-white p-4 shadow-sm">
+                        <div className="rounded-xl border border-gray-200 bg-white p-4">
                           <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
                             <div>
                               <div className="flex items-center gap-2">
@@ -315,7 +315,7 @@ export function OrganizerDashboard() {
                             <button
                               onClick={() => handleToggleCheckIn(scannedTicket)}
                               disabled={verifyingId === scannedTicket.id}
-                              className={`rounded-xl px-5 py-2.5 text-xs font-bold text-white shadow-sm transition-all ${
+                              className={`rounded-xl px-5 py-2.5 text-xs font-bold text-white transition-all ${
                                 scannedTicket.checked_in
                                   ? "bg-amber-600 hover:bg-amber-700"
                                   : "bg-emerald-600 hover:bg-emerald-700"

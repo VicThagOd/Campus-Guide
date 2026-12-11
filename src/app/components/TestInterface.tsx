@@ -1,6 +1,6 @@
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
-import { Clock01Icon, ArrowLeft01Icon } from "hugeicons-react";
+import { PiCalculatorBold } from "react-icons/pi";
 import { useAuth } from "../../context/AuthContext";
 import { generateExam, ExamQuestion } from "../lib/examGenerator";
 import {
@@ -9,15 +9,13 @@ import {
   SubjectPerformance,
   saveResult,
   testConfig,
-  canStartFreeLiveTest,
-  getAppState,
-  startLiveTestSession,
   IncorrectQuestion,
   ExamReviewQuestion,
 } from "../lib/appState";
 import { fetchUserAccess, isCbtAccessExpired } from "../lib/userAccess";
 import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle } from "./ui/alert-dialog";
 import { Calculator } from "./Calculator";
+import { RollingTimer } from "./jamb/RollingTimer";
 
 const MATH_SUBJECTS = ["MATHEMATICS", "PHYSICS", "CHEMISTRY"];
 
@@ -104,7 +102,6 @@ export function TestInterface() {
   const [showConfirmDialog, setShowConfirmDialog] = useState(false);
   const [canAccessTest, setCanAccessTest] = useState(false);
   const [showCalculator, setShowCalculator] = useState(false);
-  const hasConsumedTrialRef = useRef(false);
   const navigate = useNavigate();
 
   useEffect(() => {
@@ -125,26 +122,17 @@ export function TestInterface() {
     let cancelled = false;
 
     async function checkAccessAndStart() {
-      const appState = getAppState(userId);
-
-      // Paid access (Supabase) OR free trials (local)
+      // Paid Post-UTME CBT access only (no free trials)
       const access = userId ? await fetchUserAccess(userId) : null;
       const hasPaidCbt = !!access?.cbt_access && !isCbtAccessExpired(access?.cbt_expires_at ?? null);
-      const hasFreeTrial = canStartFreeLiveTest(appState);
 
-      if (!hasPaidCbt && !hasFreeTrial) {
+      if (!hasPaidCbt) {
         navigate("/post-utme");
         return;
       }
 
       if (cancelled) return;
       setCanAccessTest(true);
-
-      // Only consume a free trial when user is NOT paid, strictly once per test instance
-      if (!hasPaidCbt && !hasConsumedTrialRef.current) {
-        hasConsumedTrialRef.current = true;
-        await startLiveTestSession(userId);
-      }
     }
 
     checkAccessAndStart();
@@ -235,10 +223,10 @@ export function TestInterface() {
 
   if (testQuestions.length === 0) {
     return (
-      <div className="min-h-screen flex items-center justify-center" style={{ backgroundColor: "#BFC3C6" }}>
-        <div className="rounded-lg bg-white p-8 shadow-lg text-center">
-          <p style={{ fontSize: "1rem", color: "#2F4EA2", fontWeight: 600 }}>
-            Preparing your course-specific CBT questions...
+      <div className="min-h-screen flex items-center justify-center bg-[#FAF9F5]">
+        <div className="rounded-2xl border border-[#D4D2C9] bg-white p-8 text-center">
+          <p className="text-sm font-semibold text-[#2F4EA2]">
+            Preparing your UNIPORT Post-UTME CBT exam...
           </p>
         </div>
       </div>
@@ -246,108 +234,99 @@ export function TestInterface() {
   }
 
   return (
-    <div className="min-h-screen" style={{ backgroundColor: "#F7F8FA" }}>
-      <div className="mx-auto max-w-5xl px-3 sm:px-4 py-4 sm:py-8">
-        <div className="grid gap-6 lg:grid-cols-[1.9fr_1fr]">
-          <div className="rounded-xl border bg-white p-4 sm:p-6 shadow-sm" style={{ borderColor: "#BFC3C6" }}>
-          <div className="mb-4 sm:mb-6 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 pb-3 border-b border-gray-100">
-            <div>
-              <h2 className="text-lg sm:text-xl font-bold" style={{ color: "#2F4EA2" }}>Post UTME Practice Test</h2>
-              <p className="text-xs sm:text-sm text-gray-500">
-                UNIPORT format: {testConfig.totalQuestions} questions, 30 mins, scored over {testConfig.totalPoints}
-              </p>
-            </div>
-            <div className="flex items-center gap-2 bg-blue-50 px-3 py-1.5 rounded-lg shrink-0" style={{ color: "#2F4EA2", fontWeight: 700 }}>
-              <Clock01Icon size={18} />
-              <span className="font-mono text-sm sm:text-base tabular-nums" style={{ fontVariantNumeric: "tabular-nums" }}>
-                {String(minutes).padStart(2, "0")}:{String(seconds).padStart(2, "0")}
-              </span>
-            </div>
+    <div className="min-h-screen bg-[#FAF9F5] text-[#181A19] pb-12">
+      <header className="sticky top-0 z-30 border-b border-[#E6E4DC] bg-white">
+        <div className="mx-auto max-w-6xl px-4 py-3 flex items-center justify-between gap-3">
+          <div className="min-w-0">
+            <h2 className="text-sm sm:text-base font-bold text-[#181A19] truncate">
+              UNIPORT Post-UTME CBT
+            </h2>
+            <p className="text-xs text-[#5C5C57] truncate">{testCourse}</p>
           </div>
+          <div className="flex items-center gap-2.5 shrink-0">
+            <RollingTimer
+              formattedTime={`${String(minutes).padStart(2, "0")}:${String(seconds).padStart(2, "0")}`}
+              className="text-sm sm:text-base font-bold text-[#2F4EA2] bg-[#EEF2FC] px-3 py-1.5 rounded-xl tabular-nums"
+            />
+            <button
+              type="button"
+              onClick={handleSubmitClick}
+              className="min-h-[40px] rounded-xl bg-[#DC2626] hover:bg-[#B91C1C] px-4 py-2 text-xs sm:text-sm font-semibold text-white transition-colors cursor-pointer"
+            >
+              Submit
+            </button>
+          </div>
+        </div>
+      </header>
 
+      <div className="mx-auto max-w-6xl px-4 pt-6">
+        <div className="grid gap-6 lg:grid-cols-[1.9fr_1fr]">
+          <div className="rounded-2xl border border-[#D4D2C9] bg-white p-5 sm:p-6">
           <div className="mb-4">
             <div className="mb-2 flex items-center justify-between text-xs sm:text-sm">
-              <span style={{ color: "#000000", opacity: 0.7 }}>
+              <span className="font-medium text-[#5C5C57]">
                 Question {currentQuestion + 1} of {testQuestions.length}
               </span>
-              <span className="tabular-nums" style={{ color: "#2F4EA2", fontWeight: 600, fontVariantNumeric: "tabular-nums" }}>
+              <span className="tabular-nums font-semibold text-[#2F4EA2]">
                 {answeredCount} answered, {unansweredCount} left
               </span>
             </div>
-            <div className="h-2 w-full overflow-hidden rounded-full bg-gray-200">
+            <div className="h-2 w-full overflow-hidden rounded-full bg-[#E6E4DC]">
               <div
-                className="h-full transition-all"
-                style={{
-                  width: `${((currentQuestion + 1) / testQuestions.length) * 100}%`,
-                  backgroundColor: "#2F4EA2",
-                }}
+                className="h-full transition-all duration-200 bg-[#2F4EA2]"
+                style={{ width: `${((currentQuestion + 1) / testQuestions.length) * 100}%` }}
               />
             </div>
           </div>
 
           <div className="mb-6">
-            <p className="mb-2 text-xs sm:text-sm uppercase tracking-wide" style={{ color: "#2F4EA2", fontWeight: 700 }}>
-              {current.subject}
-            </p>
-            <h3 className="mb-5 text-sm sm:text-base md:text-lg font-medium leading-relaxed" style={{ color: "#000000" }}>
-              {renderFormattedQuestion(current.question)}
-            </h3>
-            {isCalculationQuestion(current.subject) && (
-              <div className="mb-4 flex flex-wrap items-center justify-between gap-2 rounded-lg bg-blue-50/80 border border-blue-200/70 px-3.5 py-2.5">
-                <span className="text-xs font-medium" style={{ color: "#2F4EA2" }}>
-                  Calculation subject: Onscreen calculator is active
-                </span>
+            <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
+              <span className="inline-block rounded-lg bg-[#EEF2FC] px-2.5 py-1 text-xs font-bold uppercase tracking-wide text-[#2F4EA2]">
+                {current.subject}
+              </span>
+              {isCalculationQuestion(current.subject) && (
                 <button
                   type="button"
                   onClick={() => setShowCalculator((prev) => !prev)}
-                  className="text-xs font-semibold underline underline-offset-2 transition-colors hover:opacity-80"
-                  style={{ color: "#2F4EA2" }}
+                  className="inline-flex items-center gap-1.5 rounded-lg border border-[#D4D2C9] bg-white hover:border-[#2F4EA2] px-3 py-1.5 text-xs font-semibold text-[#181A19] transition-colors cursor-pointer"
                 >
-                  {showCalculator ? "Hide Calculator" : "Open Calculator"}
+                  <PiCalculatorBold className="w-4 h-4 text-[#2F4EA2]" />
+                  {showCalculator ? "Hide Calculator" : "Calculator"}
                 </button>
-              </div>
-            )}
+              )}
+            </div>
+
+            <h3 className="mb-5 text-sm sm:text-base md:text-lg font-medium leading-relaxed text-[#181A19]">
+              {renderFormattedQuestion(current.question)}
+            </h3>
 
             <div className="space-y-2.5 sm:space-y-3">
-              {current.options.map((option, index) => (
-                <button
-                  key={index}
-                  onClick={() => handleSelectAnswer(index)}
-                  className="w-full min-h-[44px] rounded-xl border-2 px-4 sm:px-6 py-3 sm:py-3.5 text-left transition-all text-xs sm:text-sm flex items-start gap-2.5 active:scale-[0.99]"
-                  style={{
-                    backgroundColor: selectedAnswers[currentQuestion] === String.fromCharCode(65 + index) ? "#2F4EA2" : "#FFFFFF",
-                    color: selectedAnswers[currentQuestion] === String.fromCharCode(65 + index) ? "#FFFFFF" : "#000000",
-                    borderColor: selectedAnswers[currentQuestion] === String.fromCharCode(65 + index) ? "#2F4EA2" : "#BFC3C6",
-                  }}
-                >
-                  <span className="font-bold shrink-0">
-                    {String.fromCharCode(65 + index)}.
-                  </span>
-                  <span>{option}</span>
-                </button>
-              ))}
+              {current.options.map((option, index) => {
+                const letter = String.fromCharCode(65 + index);
+                const selected = selectedAnswers[currentQuestion] === letter;
+                return (
+                  <button
+                    key={index}
+                    onClick={() => handleSelectAnswer(index)}
+                    className={`w-full min-h-[44px] rounded-xl border-2 px-4 sm:px-5 py-3 text-left transition-all text-xs sm:text-sm flex items-start gap-3 cursor-pointer ${
+                      selected
+                        ? "bg-[#2F4EA2] text-white border-[#2F4EA2]"
+                        : "bg-white text-[#181A19] border-[#D4D2C9] hover:border-[#2F4EA2]"
+                    }`}
+                  >
+                    <span className="font-bold shrink-0">{letter}.</span>
+                    <span>{option}</span>
+                  </button>
+                );
+              })}
             </div>
           </div>
 
-          <div className="flex flex-wrap sm:flex-nowrap items-center justify-between gap-2 sm:gap-4 pt-2 border-t border-gray-100">
-            {isCalculationQuestion(current.subject) && (
-              <button
-                type="button"
-                onClick={() => setShowCalculator((prev) => !prev)}
-                className="min-h-[44px] inline-flex items-center gap-1.5 rounded-lg px-4 py-2 sm:py-2.5 transition-all text-xs sm:text-sm font-semibold active:scale-[0.98]"
-                style={{ backgroundColor: "#2F4EA2", color: "#FFFFFF" }}
-              >
-                <svg className="w-4 h-4 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 7h6m0 10v-3m-3 3h.01M9 17h.01M9 14h.01M12 14h.01M15 11h.01M12 11h.01M9 11h.01M7 21h10a2 2 0 002-2V5a2 2 0 00-2-2H7a2 2 0 00-2 2v14a2 2 0 002 2z" />
-                </svg>
-                {showCalculator ? "Close Calculator" : "Calculator"}
-              </button>
-            )}
+          <div className="flex flex-wrap sm:flex-nowrap items-center justify-between gap-3 pt-4 border-t border-[#E6E4DC]">
             <button
               onClick={() => setCurrentQuestion((value) => Math.max(0, value - 1))}
               disabled={currentQuestion === 0}
-              className="min-h-[44px] rounded-lg border-2 px-4 sm:px-6 py-2 sm:py-2.5 transition-all disabled:opacity-40 text-xs sm:text-sm font-semibold"
-              style={{ borderColor: "#2F4EA2", color: "#2F4EA2" }}
+              className="min-h-[44px] rounded-xl border border-[#D4D2C9] bg-white hover:border-[#2F4EA2] px-5 py-2.5 transition-colors disabled:opacity-40 text-xs sm:text-sm font-semibold text-[#181A19] cursor-pointer"
             >
               Previous
             </button>
@@ -355,51 +334,52 @@ export function TestInterface() {
             {currentQuestion < testQuestions.length - 1 ? (
               <button
                 onClick={() => setCurrentQuestion((value) => Math.min(testQuestions.length - 1, value + 1))}
-                className="min-h-[44px] rounded-lg px-5 sm:px-6 py-2 sm:py-2.5 transition-all text-xs sm:text-sm font-semibold"
-                style={{ backgroundColor: "#2F4EA2", color: "#FFFFFF" }}
+                className="min-h-[44px] rounded-xl bg-[#2F4EA2] hover:bg-[#243E85] px-6 py-2.5 transition-colors text-xs sm:text-sm font-semibold text-white cursor-pointer"
               >
                 Next
               </button>
             ) : (
               <button
                 onClick={handleSubmitClick}
-                className="min-h-[44px] rounded-lg px-5 sm:px-6 py-2 sm:py-2.5 transition-all text-xs sm:text-sm font-semibold"
-                style={{ backgroundColor: "#ce0404", color: "#FFFFFF" }}
+                className="min-h-[44px] rounded-xl bg-[#DC2626] hover:bg-[#B91C1C] px-6 py-2.5 transition-colors text-xs sm:text-sm font-semibold text-white cursor-pointer"
               >
-                Submit Test
+                Submit Exam
               </button>
             )}
           </div>
         </div>
 
-        <div className="rounded-xl border bg-white p-4 shadow-sm lg:sticky lg:top-8" style={{ borderColor: "#BFC3C6" }}>
-          <p className="text-center text-xs sm:text-sm font-semibold" style={{ color: "#111827" }}>
+        <div className="rounded-2xl border border-[#D4D2C9] bg-white p-5 lg:sticky lg:top-20 self-start">
+          <p className="text-center text-xs sm:text-sm font-bold text-[#181A19]">
             Question Navigator
           </p>
           <div className="mt-3 flex flex-wrap justify-center gap-2">
-            {testQuestions.map((_, index) => (
-              <button
-                key={index}
-                onClick={() => setCurrentQuestion(index)}
-                className="min-h-[44px] min-w-[44px] h-11 w-11 rounded-xl transition-all text-sm font-semibold flex items-center justify-center tabular-nums"
-                style={{
-                  backgroundColor: selectedAnswers[index] !== "" ? "#2F4EA2" : currentQuestion === index ? "#BFC3C6" : "#FFFFFF",
-                  color: selectedAnswers[index] !== "" || currentQuestion === index ? "#FFFFFF" : "#000000",
-                  border: "1px solid #BFC3C6",
-                  fontVariantNumeric: "tabular-nums",
-                }}
-              >
-                {index + 1}
-              </button>
-            ))}
+            {testQuestions.map((_, index) => {
+              const isAnswered = selectedAnswers[index] !== "";
+              const isCurrent = currentQuestion === index;
+              return (
+                <button
+                  key={index}
+                  onClick={() => setCurrentQuestion(index)}
+                  className={`min-h-[44px] min-w-[44px] h-10 w-10 rounded-xl transition-colors text-xs font-bold flex items-center justify-center tabular-nums cursor-pointer ${
+                    isCurrent
+                      ? "bg-[#181A19] text-white"
+                      : isAnswered
+                      ? "bg-[#2F4EA2] text-white"
+                      : "bg-[#FAF9F5] text-[#181A19] border border-[#D4D2C9] hover:border-[#2F4EA2]"
+                  }`}
+                >
+                  {index + 1}
+                </button>
+              );
+            })}
           </div>
-          <div className="mt-4 flex justify-center">
+          <div className="mt-5 flex justify-center">
             <button
               onClick={handleSubmitClick}
-              className="w-full sm:w-auto min-h-[44px] rounded-lg px-6 py-2.5 transition-all text-xs sm:text-sm font-semibold"
-              style={{ backgroundColor: "#ce0404", color: "#FFFFFF" }}
+              className="w-full min-h-[44px] rounded-xl bg-[#DC2626] hover:bg-[#B91C1C] px-6 py-2.5 transition-colors text-xs sm:text-sm font-semibold text-white cursor-pointer"
             >
-              Submit Test
+              Submit Exam
             </button>
           </div>
         </div>

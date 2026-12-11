@@ -1,0 +1,18 @@
+export const UNIPORT_FACULTIES = [
+  "Agriculture",
+  "Allied Health Sciences",
+  "Basic Medical Sciences",
+  "Clinical Sciences",
+  "Communication and Media Studies",
+  "Computing",
+  "Dentistry",
+  "Education",
+  "Engineering",
+  "Humanities",
+  "Law",
+  "Management Sciences",
+  "Pharmaceutical Sciences",
+  "School of Science Laboratory Technology",
+  "Science",
+  "Social Sciences",
+] as const;

@@ -34,7 +34,7 @@ export function AggregateCalculator() {
   };
 
   return (
-    <div className="rounded-2xl border bg-white p-6 sm:p-8 shadow-sm" style={{ borderColor: BORDER }}>
+    <div className="rounded-2xl border bg-white p-6 sm:p-8" style={{ borderColor: BORDER }}>
       <div className="mb-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
           <div className="flex items-center gap-2.5">

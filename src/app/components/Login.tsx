@@ -1,8 +1,11 @@
 import { useEffect, useRef, useState } from 'react';
-import { useLocation, useNavigate } from 'react-router-dom';
+import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { Alert02Icon, ArrowLeft01Icon, Cancel01Icon, CheckmarkCircle02Icon, DocumentValidationIcon, GraduationScrollIcon, Loading01Icon, Mail01Icon, Target01Icon } from 'hugeicons-react';
 import { useAuth } from '../../context/AuthContext';
 import { supabase } from '../../lib/supabase';
+import { UNIPORT_FACULTIES } from '../../lib/uniportFaculties';
+import { isVerifiedEmailDomain } from '../../utils/emailPolicy';
+import { BackButton } from './BackButton';
 
 type Mode = 'login' | 'signup' | 'forgot';
 type Step = 'role' | 'form';
@@ -21,7 +24,7 @@ export function Login() {
   const [name, setName] = useState('');
   const [username, setUsername] = useState('');
   const [course, setCourse] = useState('');
-  const [emailOptIn, setEmailOptIn] = useState(false);
+  const [agreedTerms, setAgreedTerms] = useState(false);
   const [error, setError] = useState('');
   const [info, setInfo] = useState('');
   const [isLoading, setIsLoading] = useState(false);
@@ -30,6 +33,15 @@ export function Login() {
   const [signedUpEmail, setSignedUpEmail] = useState<string | null>(null);
 
   const debounceRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+
+  useEffect(() => {
+    const refParam = new URLSearchParams(location.search).get('ref');
+    if (refParam && refParam.trim()) {
+      try {
+        localStorage.setItem('cg_referral_code', refParam.trim().toLowerCase());
+      } catch {}
+    }
+  }, [location.search]);
 
   // Helper function to check username availability against Supabase
   const checkUsernameAvailability = async (targetUsername: string): Promise<AvailabilityStatus> => {
@@ -102,6 +114,13 @@ export function Login() {
 
     try {
       if (mode === 'signup') {
+        const emailCheck = isVerifiedEmailDomain(normalizedEmail);
+        if (!emailCheck.valid) {
+          setError(emailCheck.error || 'Please use a verified email address.');
+          setIsLoading(false);
+          return;
+        }
+
         if (password.length < 8) {
           setError('Password must be at least 8 characters.');
           setIsLoading(false);
@@ -135,7 +154,7 @@ export function Login() {
           return;
         }
 
-        const derivedCourse = course || 'Post UTME Candidate';
+        const derivedCourse = userType === 'student' ? (course || '') : '';
 
         const { requiresEmailConfirmation } = await signup({
           name: name.trim(),
@@ -143,7 +162,7 @@ export function Login() {
           email: normalizedEmail,
           password,
           course: derivedCourse,
-          email_opt_in: emailOptIn,
+          email_opt_in: false,
           user_type: userType || 'aspirant',
         });
 
@@ -205,7 +224,7 @@ export function Login() {
     setEmail('');
     setPassword('');
     setUsername('');
-    setEmailOptIn(false);
+    setAgreedTerms(false);
     setUsernameStatus('idle');
     setSignedUpEmail(null);
   };
@@ -253,7 +272,7 @@ export function Login() {
       {/* Full-Screen Email Confirmation Pop-Up Modal */}
       {signedUpEmail && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/70 p-4 backdrop-blur-md animate-fadeIn">
-          <div className="w-full max-w-md rounded-2xl bg-white p-6 sm:p-8 shadow-2xl text-center border border-gray-100 transform transition-all">
+          <div className="w-full max-w-md rounded-2xl bg-white p-6 sm:p-8 text-center border border-gray-100 transform transition-all">
             <div className="mx-auto mb-5 flex h-20 w-20 items-center justify-center rounded-full bg-blue-50 text-[#2F4EA2] ring-8 ring-blue-50/50">
               <Mail01Icon size={40} className="text-[#2F4EA2]" />
             </div>
@@ -285,7 +304,7 @@ export function Login() {
                 setError('');
                 setInfo('An email has been sent to your email address. Confirm the email and log in with your password.');
               }}
-              className="w-full rounded-xl py-3.5 font-semibold text-white transition-all shadow-md hover:shadow-lg active:scale-[0.98]"
+              className="w-full rounded-xl py-3.5 font-semibold text-white transition-all hover: active:scale-[0.98]"
               style={{ backgroundColor: '#2F4EA2' }}
             >
               Go to Log In
@@ -300,14 +319,7 @@ export function Login() {
 
       <div className="w-full max-w-md">
         <div className="mb-6">
-          <button
-            onClick={() => navigate('/')}
-            className="flex items-center gap-1.5 rounded-lg border px-4 py-1.5 text-sm font-semibold transition-colors duration-150 hover:bg-white"
-            style={{ color: '#2F4EA2', border: '1px solid #BFC3C6' }}
-          >
-            <ArrowLeft01Icon size={14} />
-            Back to Home
-          </button>
+          <BackButton to="/" label="Back to Home" />
         </div>
 
         <div className="mb-8 text-center">
@@ -324,7 +336,7 @@ export function Login() {
           <div className="space-y-4">
             <button
               onClick={() => handleRoleSelect('aspirant')}
-              className="w-full rounded-xl border bg-white p-6 text-left transition-all duration-200 hover:border-[#2F4EA2] hover:shadow-lg"
+              className="w-full rounded-xl border bg-white p-6 text-left transition-all duration-200 hover:border-[#2F4EA2] hover:"
               style={{ borderColor: '#BFC3C6' }}
             >
               <div className="flex items-center gap-4 mb-3">
@@ -354,7 +366,7 @@ export function Login() {
 
             <button
               onClick={() => handleRoleSelect('student')}
-              className="w-full rounded-xl border bg-white p-6 text-left transition-all duration-200 hover:border-[#2F4EA2] hover:shadow-lg"
+              className="w-full rounded-xl border bg-white p-6 text-left transition-all duration-200 hover:border-[#2F4EA2] hover:"
               style={{ borderColor: '#BFC3C6' }}
             >
               <div className="flex items-center gap-4 mb-3">
@@ -394,7 +406,7 @@ export function Login() {
           </div>
         ) : (
         /* Form Step */
-        <div className="rounded-lg border border-gray-200 bg-white p-8 shadow-lg">
+        <div className="rounded-xl border border-[#BFC3C6] bg-white p-8">
           {error && (
             <div className="mb-4 rounded bg-red-100 p-3 text-red-700 text-sm font-medium">{error}</div>
           )}
@@ -492,55 +504,53 @@ export function Login() {
 
             {mode === 'signup' && (
               <>
-                <div>
-                  <label htmlFor="course" className="mb-2 block text-black font-medium">Course of Study / Faculty</label>
-                  <select
-                    id="course"
-                    value={course}
-                    onChange={(e) => setCourse(e.target.value)}
-                    className="w-full rounded-lg border border-gray-300 px-4 py-3 text-black bg-white focus:outline-none focus:ring-2 focus:ring-blue-500"
-                    required
-                  >
-                    <option value="">Select your course / Faculty</option>
-                    <option value="Agriculture">Agriculture</option>
-                    <option value="Allied Health Sciences">Allied Health Sciences</option>
-                    <option value="Basic Medical Sciences">Basic Medical Sciences</option>
-                    <option value="Clinical Sciences">Clinical Sciences</option>
-                    <option value="Communication and Media Studies">Communication and Media Studies</option>
-                    <option value="Computing">Computing</option>
-                    <option value="Dentistry">Dentistry</option>
-                    <option value="Education">Education</option>
-                    <option value="Engineering">Engineering</option>
-                    <option value="Humanities">Humanities</option>
-                    <option value="Law">Law</option>
-                    <option value="Management Sciences">Management Sciences</option>
-                    <option value="Pharmaceutical Sciences">Pharmaceutical Sciences</option>
-                    <option value="School of Science Laboratory Technology">School of Science Laboratory Technology</option>
-                    <option value="Science">Science</option>
-                    <option value="Social Sciences">Social Sciences</option>
-                  </select>
+                {userType === 'student' && (
+                  <div>
+                    <label htmlFor="course" className="mb-2 block text-black font-medium">Course of Study / Faculty</label>
+                    <select
+                      id="course"
+                      value={course}
+                      onChange={(e) => setCourse(e.target.value)}
+                      className="w-full rounded-lg border border-gray-300 px-4 py-3 text-black bg-white focus:outline-none focus:ring-2 focus:ring-blue-500"
+                      required
+                    >
+                      <option value="">Select your course / Faculty</option>
+                      {UNIPORT_FACULTIES.map((fac) => (
+                        <option key={fac} value={fac}>{fac}</option>
+                      ))}
+                    </select>
 
-                  {course && (
-                    <div className="mt-2 flex items-start gap-2 rounded-lg border border-amber-200 bg-amber-50 px-3 py-2">
-                      <Alert02Icon size={16} className="mt-0.5 shrink-0 text-amber-500" />
-                      <p className="text-sm text-amber-700">
-                        Choose carefully, your course determines the CBT questions and PDF materials you will receive.{' '}
-                        <span className="font-semibold">This cannot be changed after signup.</span>
-                      </p>
-                    </div>
-                  )}
-                </div>
+                    {course && (
+                      <div className="mt-2 flex items-start gap-2 rounded-lg border border-[#D1D9F0] bg-[#EEF2FC] px-3 py-2">
+                        <Alert02Icon size={16} className="mt-0.5 shrink-0 text-[#2F4EA2]" />
+                        <p className="text-sm text-[#2F4EA2]">
+                          Choose carefully, your faculty determines your UNIPORT Post-UTME materials.{' '}
+                          <span className="font-semibold">This cannot be changed after signup.</span>
+                        </p>
+                      </div>
+                    )}
+                  </div>
+                )}
 
                 <div className="flex items-start gap-3">
                   <input
-                    id="email_opt_in"
+                    id="agreed_terms"
                     type="checkbox"
-                    checked={emailOptIn}
-                    onChange={(e) => setEmailOptIn(e.target.checked)}
+                    checked={agreedTerms}
+                    onChange={(e) => setAgreedTerms(e.target.checked)}
                     className="mt-1 h-4 w-4 rounded border-gray-300"
+                    required
                   />
-                  <label htmlFor="email_opt_in" className="text-sm" style={{ color: '#6B7280' }}>
-                    Send me updates about deadlines, new features and campus news from Campus Guide
+                  <label htmlFor="agreed_terms" className="text-sm" style={{ color: '#111827' }}>
+                    I have read and agree to the{' '}
+                    <Link to="/terms" className="font-semibold text-[#2F4EA2] underline" target="_blank">
+                      Terms of Use
+                    </Link>{' '}
+                    and{' '}
+                    <Link to="/privacy" className="font-semibold text-[#2F4EA2] underline" target="_blank">
+                      Privacy Policy
+                    </Link>
+                    .
                   </label>
                 </div>
               </>
@@ -548,7 +558,7 @@ export function Login() {
 
             <button
               type="submit"
-              disabled={isLoading || (mode === 'signup' && (password.length < 8 || !username.trim() || usernameStatus === 'taken' || usernameStatus === 'checking'))}
+              disabled={isLoading || (mode === 'signup' && (password.length < 8 || !username.trim() || !agreedTerms || usernameStatus === 'taken' || usernameStatus === 'checking'))}
               className="w-full rounded-lg py-3 font-medium text-white transition-all hover:opacity-90 disabled:opacity-50"
               style={{ backgroundColor: '#2F4EA2' }}
             >

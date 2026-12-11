@@ -1,0 +1,226 @@
+.landing-root {
+  background-color: #FFFFFF;
+  color: #111827;
+  -webkit-font-smoothing: antialiased;
+}
+
+.landing-marker-line {
+  position: relative;
+  display: inline-block;
+  z-index: 1;
+}
+
+.landing-marker-line::after {
+  content: "";
+  position: absolute;
+  left: -6px;
+  right: -6px;
+  bottom: 4px;
+  height: 15px;
+  background-color: #93C5FD;
+  opacity: 0.72;
+  z-index: -1;
+  border-radius: 6px;
+  transform: rotate(-0.6deg);
+}
+
+/* Smooth scroll reveal */
+.landing-reveal {
+  opacity: 0;
+  transform: translateY(20px);
+  transition: opacity 540ms cubic-bezier(0.22, 1, 0.36, 1),
+              transform 540ms cubic-bezier(0.22, 1, 0.36, 1);
+  will-change: opacity, transform;
+}
+
+.landing-reveal.in-view {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+/* Fanned 5-card scroll + hover + click choreography */
+.landing-fan-card {
+  opacity: 0;
+  transform: translateY(30px) scale(0.95);
+  transition: opacity 540ms cubic-bezier(0.22, 1, 0.36, 1),
+              transform 320ms cubic-bezier(0.22, 1, 0.36, 1),
+              border-color 220ms ease;
+  cursor: pointer;
+  user-select: none;
+}
+
+.landing-fan-group.in-view .landing-fan-card {
+  opacity: 1;
+}
+
+@media (min-width: 1024px) {
+  .landing-fan-group.in-view .landing-fan-1 { transform: rotate(-5.5deg) translateY(16px); transition-delay: 40ms; }
+  .landing-fan-group.in-view .landing-fan-2 { transform: rotate(-2.5deg) translateY(5px); transition-delay: 110ms; }
+  .landing-fan-group.in-view .landing-fan-3 { transform: rotate(0deg) translateY(-10px); transition-delay: 180ms; }
+  .landing-fan-group.in-view .landing-fan-4 { transform: rotate(2.5deg) translateY(5px); transition-delay: 250ms; }
+  .landing-fan-group.in-view .landing-fan-5 { transform: rotate(5.5deg) translateY(16px); transition-delay: 320ms; }
+  .landing-fan-group.in-view .landing-fan-card:hover,
+  .landing-fan-group.in-view .landing-fan-card.is-playing {
+    transform: rotate(0deg) translateY(-18px) scale(1.04);
+    transition-delay: 0ms;
+    z-index: 40;
+  }
+}
+
+@media (max-width: 1023px) {
+  .landing-fan-group.in-view .landing-fan-card { transform: translateY(0) scale(1); }
+  .landing-fan-group.in-view .landing-fan-card.is-playing { transform: translateY(-4px) scale(1.015); }
+}
+
+.landing-fan-card:active {
+  transform: scale(0.985);
+}
+
+/* Card 1: Typing caret & option pop */
+.landing-type-caret {
+  display: inline-block;
+  width: 1.5px;
+  height: 11px;
+  background-color: #2F4EA2;
+  margin-left: 2px;
+  vertical-align: -1px;
+  animation: landingCaretBlink 650ms steps(2) infinite;
+}
+
+@keyframes landingCaretBlink {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0; }
+}
+
+@keyframes landingOptPop {
+  0% { transform: scale(1); }
+  45% { transform: scale(1.05); }
+  100% { transform: scale(1); }
+}
+
+.landing-opt-pop {
+  animation: landingOptPop 280ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+/* Card 2: PDF download dip */
+@keyframes landingPdfDip {
+  0%, 100% { transform: translateY(0); }
+  40% { transform: translateY(4px); }
+  75% { transform: translateY(-1px); }
+}
+
+.landing-pdf-downloading .landing-pdf-icon {
+  animation: landingPdfDip 420ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+/* Card 3: Tammy robot blink, nod & sparkle */
+.landing-tammy-eye {
+  transform-box: fill-box;
+  transform-origin: center;
+}
+
+@keyframes landingTammyDoubleBlink {
+  0%, 100% { transform: scaleY(1); }
+  16% { transform: scaleY(0.08); }
+  32% { transform: scaleY(1); }
+  54% { transform: scaleY(0.08); }
+  72% { transform: scaleY(1); }
+}
+
+@keyframes landingTammyIdleBlink {
+  0%, 92%, 100% { transform: scaleY(1); }
+  96% { transform: scaleY(0.08); }
+}
+
+.landing-tammy-idle .landing-tammy-eye {
+  animation: landingTammyIdleBlink 4.6s ease-in-out infinite;
+}
+
+.landing-tammy-blinking .landing-tammy-eye {
+  animation: landingTammyDoubleBlink 560ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+@keyframes landingTammyHeadNod {
+  0%, 100% { transform: translateY(0) rotate(0deg); }
+  35% { transform: translateY(-5px) rotate(-2deg); }
+  70% { transform: translateY(1px) rotate(1.5deg); }
+}
+
+.landing-tammy-blinking .landing-tammy-avatar {
+  animation: landingTammyHeadNod 560ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.landing-tammy-sparkle {
+  transform-box: fill-box;
+  transform-origin: center;
+}
+
+@keyframes landingSparkleSpin {
+  0% { transform: scale(1) rotate(0deg); opacity: 0.9; }
+  50% { transform: scale(1.38) rotate(90deg); opacity: 1; }
+  100% { transform: scale(1) rotate(180deg); opacity: 0.95; }
+}
+
+.landing-tammy-blinking .landing-tammy-sparkle {
+  animation: landingSparkleSpin 620ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+/* Card 5: Hostel row pulse */
+.landing-hostel-row {
+  transition: transform 240ms cubic-bezier(0.22, 1, 0.36, 1),
+              border-color 220ms ease,
+              background-color 220ms ease;
+}
+
+.landing-hostel-row.hostel-selected {
+  transform: translateX(4px);
+  border-color: #2F4EA2;
+  background-color: #EEF2FC;
+}
+
+/* FAQ accordion via CSS grid */
+.landing-faq-panel {
+  display: grid;
+  grid-template-rows: 0fr;
+  transition: grid-template-rows 260ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.landing-faq-panel.open {
+  grid-template-rows: 1fr;
+}
+
+.landing-faq-panel > div {
+  overflow: hidden;
+}
+
+/* Footer student cutouts glide */
+.landing-student-left {
+  opacity: 0;
+  transform: translate(-14px, 24px);
+  transition: opacity 640ms cubic-bezier(0.22, 1, 0.36, 1) 120ms,
+              transform 640ms cubic-bezier(0.22, 1, 0.36, 1) 120ms;
+}
+
+.landing-student-right {
+  opacity: 0;
+  transform: translate(14px, 24px);
+  transition: opacity 640ms cubic-bezier(0.22, 1, 0.36, 1) 200ms,
+              transform 640ms cubic-bezier(0.22, 1, 0.36, 1) 200ms;
+}
+
+.landing-footer-cta.in-view .landing-student-left,
+.landing-footer-cta.in-view .landing-student-right {
+  opacity: 1;
+  transform: translate(0, 0);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .landing-reveal, .landing-fan-card, .landing-student-left, .landing-student-right {
+    opacity: 1 !important;
+    transform: none !important;
+    transition: none !important;
+  }
+  .landing-tammy-idle .landing-tammy-eye, .landing-type-caret {
+    animation: none !important;
+  }
+}

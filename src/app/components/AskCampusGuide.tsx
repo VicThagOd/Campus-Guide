@@ -8,6 +8,7 @@ import { SiWhatsapp } from 'react-icons/si';
 import { SEO } from './SEO';
 import { PublicShell } from './PublicShell';
 import { whatsappLink, whatsappMessages } from '../../lib/whatsapp';
+import { FaqList } from './FaqList';
 
 const PRIMARY = '#2F4EA2';
 const INK = '#111827';
@@ -288,37 +289,7 @@ export function AskCampusGuide() {
               Frequently Asked Questions
             </h2>
 
-            <div className="space-y-3">
-              {FAQ_LIST.map((faq) => {
-                const isExpanded = expandedFaqId === faq.id;
-
-                return (
-                  <div
-                    key={faq.id}
-                    className="rounded-xl border bg-white transition-all overflow-hidden"
-                    style={{ borderColor: BORDER }}
-                  >
-                    <button
-                      onClick={() => setExpandedFaqId(isExpanded ? null : faq.id)}
-                      className="w-full flex items-center justify-between p-4 text-left transition-colors hover:bg-gray-50"
-                    >
-                      <span className="text-sm font-semibold pr-4" style={{ color: INK }}>
-                        {faq.question}
-                      </span>
-                      <span className="shrink-0 text-gray-400">
-                        {isExpanded ? <TbChevronUp size={18} /> : <TbChevronDown size={18} />}
-                      </span>
-                    </button>
-
-                    {isExpanded && (
-                      <div className="px-4 pb-4 pt-1 text-sm leading-relaxed border-t border-gray-100" style={{ color: MUTED }}>
-                        <p>{faq.answer}</p>
-                      </div>
-                    )}
-                  </div>
-                );
-              })}
-            </div>
+            <FaqList items={FAQ_LIST} />
           </div>
 
           {/* WhatsApp Action Strip (Identical to rest of site) */}

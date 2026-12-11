@@ -256,7 +256,7 @@ export function AccommodationDetail() {
       {/* Inspection Payment Modal */}
       {showInspectionModal && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4">
-          <div className="w-full max-w-md rounded-2xl bg-white p-6 shadow-xl">
+          <div className="w-full max-w-md rounded-2xl bg-white p-6">
             {paymentSuccess ? (
               <div className="text-center">
                 <CheckmarkCircle02Icon size={52} color="#16A34A" className="mx-auto mb-4" />

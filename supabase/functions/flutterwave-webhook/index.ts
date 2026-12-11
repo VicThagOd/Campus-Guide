@@ -6,23 +6,55 @@ const supabase = createClient(
   Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!,
 );
 
-async function grantUserAccess(userId: string, email: string, paymentType: "cbt" | "pdf") {
-  const expiresAt = paymentType === "cbt"
-    ? new Date(Date.now() + 30 * 24 * 60 * 60 * 1000).toISOString()
-    : null;
-
+async function grantUserAccess(
+  userId: string,
+  email: string,
+  paymentType: "cbt" | "pdf" | "jamb",
+  months = 1,
+) {
   const { data: existing } = await supabase
     .from("user_access")
-    .select("pdf_access, cbt_access, cbt_expires_at")
+    .select("pdf_access, cbt_access, cbt_expires_at, jamb_access, jamb_expires_at")
     .eq("user_id", userId)
     .maybeSingle();
+
+  const durationDays = (paymentType === "jamb" ? Math.max(1, Math.min(4, months)) : 1) * 30;
+
+  if (paymentType === "jamb") {
+    const existingExpMs = existing?.jamb_expires_at ? new Date(existing.jamb_expires_at).getTime() : 0;
+    const baseMs = Math.max(Date.now(), Number.isFinite(existingExpMs) ? existingExpMs : 0);
+    const expiresAt = new Date(baseMs + durationDays * 24 * 60 * 60 * 1000).toISOString();
+
+    const { error } = await supabase.from("user_access").upsert([{
+      user_id: userId,
+      email,
+      pdf_access: existing?.pdf_access ?? false,
+      cbt_access: existing?.cbt_access ?? false,
+      cbt_expires_at: existing?.cbt_expires_at ?? null,
+      jamb_access: true,
+      jamb_expires_at: expiresAt,
+      updated_at: new Date().toISOString(),
+    }], { onConflict: "user_id" });
+
+    if (error) throw error;
+    return expiresAt;
+  }
+
+  const isCbt = paymentType === "cbt";
+  const existingExpMs = existing?.cbt_expires_at ? new Date(existing.cbt_expires_at).getTime() : 0;
+  const baseMs = Math.max(Date.now(), Number.isFinite(existingExpMs) ? existingExpMs : 0);
+  const expiresAt = isCbt
+    ? new Date(baseMs + durationDays * 24 * 60 * 60 * 1000).toISOString()
+    : null;
 
   const { error } = await supabase.from("user_access").upsert([{
     user_id: userId,
     email,
     pdf_access: paymentType === "pdf" ? true : (existing?.pdf_access ?? false),
-    cbt_access: paymentType === "cbt" ? true : (existing?.cbt_access ?? false),
-    cbt_expires_at: paymentType === "cbt" ? expiresAt : (existing?.cbt_expires_at ?? null),
+    cbt_access: isCbt ? true : (existing?.cbt_access ?? false),
+    cbt_expires_at: isCbt ? expiresAt : (existing?.cbt_expires_at ?? null),
+    jamb_access: existing?.jamb_access ?? false,
+    jamb_expires_at: existing?.jamb_expires_at ?? null,
     updated_at: new Date().toISOString(),
   }], { onConflict: "user_id" });
 
@@ -125,19 +157,27 @@ Deno.serve(async (req) => {
     }
 
     const flwTransactionId = body.data.id;
+    const claimedTxRef = String(flwTransactionId);
     console.log("Transaction ID:", flwTransactionId);
 
-    // 4. Idempotency Check
-    const { data: processed } = await supabase
-      .from("processed_webhooks")
-      .select("trans_ref")
-      .eq("trans_ref", String(flwTransactionId))
-      .maybeSingle();
+    // 4. Atomic Idempotency Claim (insert before fulfilling to prevent concurrent double-credit)
+    let claimInserted = false;
+    const { error: claimErr } = await supabase.from("processed_webhooks").insert({
+      trans_ref: claimedTxRef,
+      product_type: "processing",
+      user_id: "pending",
+    });
 
-    if (processed) {
-      console.log("Already processed – skipping");
-      return new Response("OK", { status: 200 });
+    if (claimErr) {
+      if (claimErr.code === "23505") {
+        console.log("Already processed – skipping");
+        return new Response("OK", { status: 200 });
+      }
+      throw claimErr;
     }
+    claimInserted = true;
+
+    try {
 
     // 5. Verify with Flutterwave API
     const secretKey = Deno.env.get("FLW_SECRET_KEY");
@@ -174,27 +214,39 @@ Deno.serve(async (req) => {
     }
 
     const metadata = pending.metadata || {};
+    const expectedAmount = Number(metadata.expectedAmount ?? metadata.basePrice ?? 0);
+    if (txn.currency !== "NGN" || (expectedAmount > 0 && Number(txn.amount) < expectedAmount - 1)) {
+      console.warn("Amount/currency mismatch on verified webhook", {
+        txRef,
+        currency: txn.currency,
+        paidAmount: txn.amount,
+        expectedAmount,
+      });
+      await supabase.from("processed_webhooks").delete().eq("trans_ref", claimedTxRef);
+      return new Response("OK", { status: 200 });
+    }
 
     // 7. Process based on payment type
-    if (pending.payment_type === "cbt" || pending.payment_type === "pdf") {
-      // Grant CBT/PDF access
+    if (pending.payment_type === "cbt" || pending.payment_type === "pdf" || pending.payment_type === "jamb") {
+      // Grant CBT/PDF/JAMB access
+      const monthsCount = Number(metadata.months) || 1;
       const accessUserId = (pending.user_id && pending.user_id !== "00000000-0000-0000-0000-000000000000" && pending.user_id !== "anonymous_user")
         ? pending.user_id
         : null;
 
       if (accessUserId) {
-        await grantUserAccess(accessUserId, pending.email, pending.payment_type);
+        await grantUserAccess(accessUserId, pending.email, pending.payment_type, monthsCount);
       } else {
         const { data: profile } = await supabase.from("profiles").select("id").eq("email", pending.email).maybeSingle();
         if (profile?.id) {
-          await grantUserAccess(profile.id, pending.email, pending.payment_type);
+          await grantUserAccess(profile.id, pending.email, pending.payment_type, monthsCount);
         }
       }
       console.log(`Access granted to ${pending.payment_type} for user: ${pending.user_id}`);
       
       // Send Telegram notification
       await sendTelegramAlert(
-        `🔔 <b>New Access Granted</b>\n- Type: ${pending.payment_type === "cbt" ? "CBT practice keys" : "PDF Past Questions"}\n- User: ${pending.email}\n- Amount: ₦${txn.amount}`
+        `🔔 <b>New Access Granted</b>\n- Type: ${pending.payment_type === "jamb" ? `UTME Subscription (${monthsCount} mo)` : pending.payment_type === "cbt" ? "CBT practice keys" : "PDF Past Questions"}\n- User: ${pending.email}\n- Amount: ₦${txn.amount}`
       );
 
     } else if (pending.payment_type === "inspection") {
@@ -346,16 +398,24 @@ Deno.serve(async (req) => {
       );
     }
 
-    // 8. Record processed webhook and clean up pending transaction reference
-    await supabase.from("processed_webhooks").insert({
-      trans_ref: String(flwTransactionId),
-      product_type: pending.payment_type,
-      user_id: pending.user_id,
-    });
+    // 8. Finalize processed webhook metadata and clean up pending transaction reference
+    await supabase
+      .from("processed_webhooks")
+      .update({
+        product_type: pending.payment_type,
+        user_id: pending.user_id,
+      })
+      .eq("trans_ref", claimedTxRef);
     await supabase.from("pending_payments").delete().eq("reference", txRef);
 
     console.log("Webhook completed successfully");
     return new Response("OK", { status: 200 });
+    } catch (innerError) {
+      if (claimInserted) {
+        await supabase.from("processed_webhooks").delete().eq("trans_ref", claimedTxRef);
+      }
+      throw innerError;
+    }
   } catch (error: any) {
     console.error("Webhook error:", error?.message, error?.stack);
     return new Response("Error", { status: 500 });

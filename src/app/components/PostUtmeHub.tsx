@@ -1,13 +1,17 @@
 import { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
-import { Alert02Icon, AnalyticsUpIcon, ArrowLeft01Icon, Download01Icon, PlayIcon } from "hugeicons-react";
+import { Alert02Icon, AnalyticsUpIcon, Download01Icon, PlayIcon } from "hugeicons-react";
+import { BackButton } from "./BackButton";
 import { useAuth } from "../../context/AuthContext";
+import { hasSupabaseEnv } from "../../lib/env";
+import { supabase } from "../../lib/supabase";
 import { PaymentModal } from "./PaymentModal";
+import { ReferralCard } from "./ReferralCard";
+import { getFirstName } from "../../lib/userDisplay";
+import { UNIPORT_FACULTIES } from "../../lib/uniportFaculties";
 import {
   AppState,
-  canStartFreeLiveTest,
   getAppState,
-  getFreeTrialsRemaining,
   getWeakSubjects,
   setAppState as setStoredAppState,
   testConfig,
@@ -18,19 +22,23 @@ import { whatsappLink, whatsappMessages } from "../../lib/whatsapp";
 
 type PaymentType = "pdf" | "cbt" | null;
 
-const PRIMARY = "#2F4EA2";
-const INK = "#111827";
-const MUTED = "#6B7280";
-const BORDER = "#BFC3C6";
-const SECTION_BG = "#F7F8FA";
-
 export function PostUtmeHub() {
   const { user, profile } = useAuth();
   const navigate = useNavigate();
-  const username = profile?.username || profile?.name || "Student";
-  const course = profile?.course || "Post UTME Candidate";
+  const firstName = getFirstName(profile, user?.email, "Student");
+  const initialCourse =
+    profile?.course && profile.course !== "Post UTME Candidate" ? profile.course : "";
+  const [course, setCourse] = useState(initialCourse);
+  const [pendingFaculty, setPendingFaculty] = useState("");
+  const [savingFaculty, setSavingFaculty] = useState(false);
   const userId = user?.id ?? "";
   const email = user?.email ?? "";
+
+  useEffect(() => {
+    if (profile?.course && profile.course !== "Post UTME Candidate") {
+      setCourse(profile.course);
+    }
+  }, [profile?.course]);
 
   const [appState, setAppState] = useState<AppState>(getAppState(userId));
   const [userAccess, setUserAccess] = useState<UserAccess>({
@@ -47,30 +55,12 @@ export function PostUtmeHub() {
 
     async function loadUserData() {
       setAccessLoading(true);
-
       const access = await fetchUserAccess(userId);
       setUserAccess(access);
 
-      const { fetchFreeTrialsUsed } = await import("../lib/appState");
-      const dbTrialsUsed = await fetchFreeTrialsUsed(userId);
-
       const currentState = getAppState(userId);
-      // Auto-heal accounts affected by previous double-consumption bug where 1 test consumed 2 trials
-      let effectiveTrialsUsed = dbTrialsUsed;
-      if (currentState.results.length === 1 && dbTrialsUsed >= 2) {
-        effectiveTrialsUsed = 1;
-        if (hasSupabaseEnv && userId) {
-          supabase.from("profiles").update({ free_trials_used: 1 }).eq("id", userId).then();
-        }
-      }
-
-      const updatedState = {
-        ...currentState,
-        freeTrialsUsed: effectiveTrialsUsed,
-      };
-      setStoredAppState(() => updatedState, userId);
-      setAppState(updatedState);
-
+      setStoredAppState(() => currentState, userId);
+      setAppState(currentState);
       setAccessLoading(false);
     }
 
@@ -80,14 +70,30 @@ export function PostUtmeHub() {
   const results = appState.results;
   const lastResult = results[0];
   const weakSubjects = getWeakSubjects(results);
-  const freeTrialsRemaining = getFreeTrialsRemaining(appState);
 
   const pdfAccess = userAccess.pdf_access;
   const cbtAccess = userAccess.cbt_access;
   const cbtExpired = isCbtAccessExpired(userAccess.cbt_expires_at);
   const cbtActive = cbtAccess && !cbtExpired;
 
+  const handleSaveFaculty = async () => {
+    if (!pendingFaculty || !userId) return;
+    setSavingFaculty(true);
+    try {
+      if (hasSupabaseEnv) {
+        await supabase.from("profiles").update({ course: pendingFaculty }).eq("id", userId);
+      }
+      setCourse(pendingFaculty);
+    } finally {
+      setSavingFaculty(false);
+    }
+  };
+
   const handleDownloadPDF = async () => {
+    if (!course) {
+      alert("Please select your UNIPORT faculty above first.");
+      return;
+    }
     if (!pdfAccess) {
       setActivePayment("pdf");
       return;
@@ -97,8 +103,7 @@ export function PostUtmeHub() {
       const { url, filename } = await createPastQuestionsDownloadUrl({ course });
       triggerBrowserDownload(url, filename);
     } catch (err: any) {
-      const message = err?.message || "Could not download your PDF. Please try again.";
-      alert(message);
+      alert(err?.message || "Could not download your PDF. Please try again.");
     } finally {
       setPdfDownloading(false);
     }
@@ -106,8 +111,11 @@ export function PostUtmeHub() {
 
   const handleStartLiveTest = () => {
     if (!userId) return;
-    const currentState = getAppState(userId);
-    if (!cbtActive && !canStartFreeLiveTest(currentState)) {
+    if (!course) {
+      alert("Please select your UNIPORT faculty above first.");
+      return;
+    }
+    if (!cbtActive) {
       setActivePayment("cbt");
       return;
     }
@@ -124,117 +132,169 @@ export function PostUtmeHub() {
 
   const lastScoreDescription = lastResult
     ? `${lastResult.score}% (${lastResult.pointsEarned}/${lastResult.pointsPossible} points)`
-    : "No live test taken yet";
+    : "No CBT mock taken yet";
   const lastScoreBadge = lastResult
     ? `${lastResult.correct} correct, ${lastResult.unanswered} unanswered`
-    : "Take your first test";
+    : "Take your first mock";
   const weakSubjectDescription =
     weakSubjects.length > 0
       ? weakSubjects.slice(0, 3).map((item) => item.subject).join(", ")
       : "No weak subjects recorded yet";
 
   const liveTestLinkText = cbtActive
-    ? "Begin Test"
-    : freeTrialsRemaining > 0
-      ? `${freeTrialsRemaining} free trial${freeTrialsRemaining === 1 ? "" : "s"} left`
-      : "Pay ₦2,000 to unlock";
+    ? "Start Post-UTME Mock"
+    : cbtExpired
+      ? `Renew for ₦${testConfig.liveTestPrice.toLocaleString()}`
+      : `Pay ₦${testConfig.liveTestPrice.toLocaleString()} to Unlock`;
 
   const liveTestDescription = cbtActive
-    ? `Take your full UNIPORT-style CBT mock examination`
+    ? "Take your full UNIPORT-style CBT mock examination."
     : cbtExpired
-      ? `Your access expired on ${new Date(userAccess.cbt_expires_at!).toLocaleDateString("en-US", { year: "numeric", month: "long", day: "numeric" })}`
-      : `UNIPORT format: ${testConfig.totalQuestions} questions in 30 minutes, scored over ${testConfig.totalPoints}`;
+      ? `Your access expired on ${new Date(userAccess.cbt_expires_at!).toLocaleDateString("en-US", { year: "numeric", month: "long", day: "numeric" })}. Renew to continue.`
+      : `UNIPORT format: ${testConfig.totalQuestions} questions in 30 minutes, scored over ${testConfig.totalPoints}. Paid access required (free practice mocks are on JAMB).`;
 
   const cbtBadge = cbtActive && userAccess.cbt_expires_at
-    ? `Expires: ${new Date(userAccess.cbt_expires_at).toLocaleDateString("en-US", { month: "long", day: "numeric", year: "numeric" })}`
+    ? `Active until ${new Date(userAccess.cbt_expires_at).toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" })}`
     : cbtExpired
       ? "Subscription expired"
-      : undefined;
+      : "Locked · Payment required";
 
   return (
-    <div className="min-h-screen" style={{ backgroundColor: SECTION_BG }}>
-      <div className="mx-auto max-w-4xl px-4 py-8">
-        <div className="mb-6">
+    <div className="min-h-screen bg-[#F7F8FA] text-[#111827]">
+      {/* Unified Top Header */}
+      <header className="sticky top-0 z-30 border-b border-[#BFC3C6] bg-white">
+        <div className="mx-auto max-w-5xl px-4 py-3.5 flex items-center justify-between gap-4">
+          <div className="flex items-center gap-3 min-w-0">
+            <BackButton to="/dashboard" label="Back to Dashboard" />
+            <div className="min-w-0">
+              <h1 className="text-sm sm:text-base font-bold text-[#111827] truncate">
+                UNIPORT Post-UTME Hub
+              </h1>
+              <p className="text-xs text-[#6B7280] truncate">{course || "Select UNIPORT Faculty"}</p>
+            </div>
+          </div>
+
+          <span className="hidden sm:inline-flex items-center px-3 py-1 rounded-full bg-[#EEF2FC] text-[#2F4EA2] text-xs font-semibold shrink-0">
+            UNIPORT Applicants Only
+          </span>
+        </div>
+      </header>
+
+      <div className="mx-auto max-w-5xl px-4 py-8 space-y-6">
+        {/* Welcome Hero Banner */}
+        <div className="rounded-xl border border-[#BFC3C6] bg-white p-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+          <div className="space-y-1">
+            <h2 className="text-xl sm:text-2xl font-bold tracking-[-0.02em] text-[#111827]">
+              Ready to practice, {firstName}?
+            </h2>
+            <p className="text-sm text-[#6B7280]">
+              UNIPORT Post-UTME applies strictly to University of Port Harcourt aspirants. Paid access is required for CBT mocks and course PDFs.
+            </p>
+          </div>
           <button
-            onClick={() => navigate("/dashboard")}
-            className="flex items-center gap-1.5 rounded-lg border px-4 py-1.5 text-sm font-semibold transition-colors duration-150 hover:bg-white"
-            style={{ borderColor: BORDER, color: PRIMARY }}
+            type="button"
+            onClick={() => navigate("/jamb")}
+            className="shrink-0 px-4 py-2.5 rounded-xl border border-[#BFC3C6] bg-[#F7F8FA] hover:border-[#2F4EA2] text-xs font-semibold text-[#111827] transition-colors cursor-pointer"
           >
-            <ArrowLeft01Icon size={14} />
-            Back to dashboard
+            Go to JAMB UTME
           </button>
         </div>
 
-        <header className="mb-8">
-          <h1 className="text-2xl font-bold tracking-tight" style={{ color: INK, marginBottom: "0.25rem" }}>
-            Post-UTME Practice
-          </h1>
-          <p style={{ color: MUTED }}>Ready to continue your preparation, {username}?</p>
-        </header>
-
-        {accessLoading ? (
-          <div className="mb-6 rounded-xl border bg-white p-4 text-center" style={{ borderColor: BORDER }}>
-            <p style={{ color: MUTED }}>Loading your access status...</p>
+        {!course && (
+          <div className="rounded-xl border border-[#2F4EA2] bg-[#EEF2FC] p-5 space-y-3">
+            <div>
+              <h3 className="text-sm font-bold text-[#111827]">Select your UNIPORT Faculty</h3>
+              <p className="text-xs text-[#6B7280] mt-0.5">
+                Faculty selection is only needed for UNIPORT Post-UTME mocks and study packs.
+              </p>
+            </div>
+            <div className="flex flex-col sm:flex-row gap-2.5">
+              <select
+                value={pendingFaculty}
+                onChange={(e) => setPendingFaculty(e.target.value)}
+                className="flex-1 rounded-xl border border-[#BFC3C6] bg-white px-3.5 py-2.5 text-sm text-[#111827]"
+              >
+                <option value="">Choose your faculty...</option>
+                {UNIPORT_FACULTIES.map((fac) => (
+                  <option key={fac} value={fac}>{fac}</option>
+                ))}
+              </select>
+              <button
+                type="button"
+                disabled={!pendingFaculty || savingFaculty}
+                onClick={handleSaveFaculty}
+                className="px-5 py-2.5 rounded-xl bg-[#2F4EA2] hover:bg-[#243E85] disabled:opacity-50 text-white text-xs font-semibold transition-colors cursor-pointer shrink-0"
+              >
+                {savingFaculty ? "Saving..." : "Save Faculty"}
+              </button>
+            </div>
           </div>
-        ) : null}
+        )}
 
-        <div className="grid grid-cols-1 gap-6 md:grid-cols-2">
-          <button onClick={handleStartLiveTest} className="block w-full text-left">
-            <DashboardCard
-              icon={<PlayIcon size={32} color={PRIMARY} />}
-              title="Start Post UTME"
+        {accessLoading && (
+          <div className="rounded-2xl border border-[#E6E4DC] bg-white p-4 text-center text-sm text-[#5C5C57]">
+            Loading your access status...
+          </div>
+        )}
+
+        {/* Primary Action Cards */}
+        <div className="grid grid-cols-1 gap-5 md:grid-cols-2">
+          <button type="button" onClick={handleStartLiveTest} className="block w-full text-left cursor-pointer">
+            <HubCard
+              icon={<PlayIcon size={28} color="#2F4EA2" />}
+              title="UNIPORT Post-UTME CBT"
               description={liveTestDescription}
               linkText={liveTestLinkText}
               badge={cbtBadge}
+              isPrimary={cbtActive}
               isClickable
             />
           </button>
 
-          <button onClick={handleDownloadPDF} className="block w-full text-left">
-            <DashboardCard
-              icon={<Download01Icon size={32} color={PRIMARY} />}
-              title="Access Past Questions (PDF)"
-              description="One-time unlock for all available PDF past questions and study packs"
+          <button type="button" onClick={handleDownloadPDF} className="block w-full text-left cursor-pointer">
+            <HubCard
+              icon={<Download01Icon size={28} color="#2F4EA2" />}
+              title="Past Questions (PDF)"
+              description="One-time unlock for UNIPORT faculty past questions and study packs."
               linkText={
                 pdfAccess
-                  ? (pdfDownloading ? "Preparing download..." : "Download your course PDF")
-                  : `Pay ₦2,000 Once`
+                  ? pdfDownloading
+                    ? "Preparing download..."
+                    : "Download Course PDF"
+                  : `Pay ₦${testConfig.pdfPrice.toLocaleString()} Once`
               }
+              badge={pdfAccess ? "Unlocked" : "Locked · Separate purchase"}
               isClickable
             />
           </button>
 
-          <DashboardCard
-            icon={<AnalyticsUpIcon size={32} color={PRIMARY} />}
+          <HubCard
+            icon={<AnalyticsUpIcon size={28} color="#2F4EA2" />}
             title="Last Score"
             description={lastScoreDescription}
             badge={lastScoreBadge}
           />
 
-          <DashboardCard
-            icon={<Alert02Icon size={32} color={PRIMARY} />}
+          <HubCard
+            icon={<Alert02Icon size={28} color="#2F4EA2" />}
             title="Weak Subjects"
             description={weakSubjectDescription}
-            badge={weakSubjects.length > 0 ? "Based on your lowest subject averages" : "Complete a live test for insights"}
+            badge={weakSubjects.length > 0 ? "Based on your lowest subject averages" : "Complete a CBT mock for insights"}
           />
         </div>
 
-        <div className="mt-4 rounded-xl border p-4" style={{ borderColor: "#F0C868", backgroundColor: "#FFF9E9" }}>
-          <p className="text-sm" style={{ color: "#8A6419" }}>
-            <span className="font-semibold">Important:</span> PDF and CBT access are separate purchases. Payment for one does not unlock the other.
-          </p>
-        </div>
+        {/* Post-UTME Referral Progress Card */}
+        <ReferralCard userId={userId} username={profile?.username} scope="post_utme" />
 
-        <div className="mt-8 rounded-xl border bg-white p-6" style={{ borderColor: BORDER }}>
-          <h3 className="mb-4 text-lg font-bold tracking-tight" style={{ color: INK }}>
-            Recent Activity
-          </h3>
+        {/* Recent Activity */}
+        <div className="rounded-2xl border border-[#D4D2C9] bg-white p-6">
+          <h3 className="mb-4 text-base font-bold text-[#181A19]">Recent Activity</h3>
           <div className="space-y-3">
             {results.length > 0 ? (
-              results.slice(0, 3).map((result) => (
+              results.slice(0, 5).map((result) => (
                 <ActivityItem
                   key={result.id}
-                  subject="Live Test"
+                  subject="UNIPORT Post-UTME Mock"
                   score={result.score}
                   date={new Date(result.createdAt).toLocaleDateString("en-US", {
                     year: "numeric",
@@ -245,34 +305,27 @@ export function PostUtmeHub() {
                 />
               ))
             ) : (
-              <p style={{ color: MUTED }}>No test history yet. Start a live test to track your progress.</p>
+              <p className="text-sm text-[#5C5C57]">No test history yet. Unlock CBT access and take your first mock.</p>
             )}
           </div>
         </div>
 
-      </div>
-
-      <div className="mx-auto max-w-4xl px-4 pb-10">
-        <div className="flex flex-col items-center justify-between gap-4 rounded-2xl border p-6 md:flex-row" style={{ borderColor: "#D1D9F0", backgroundColor: "#EEF2FC" }}>
+        {/* Support Strip */}
+        <div className="flex flex-col items-center justify-between gap-4 rounded-2xl border border-[#D1D9F0] bg-[#EEF2FC] p-6 md:flex-row">
           <div className="flex items-center gap-3">
-            <span className="flex h-10 w-10 items-center justify-center rounded-lg" style={{ backgroundColor: "#FFFFFF" }}>
-              <Alert02Icon size={20} color={PRIMARY} />
+            <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-white">
+              <Alert02Icon size={20} color="#2F4EA2" />
             </span>
             <div>
-              <p className="text-sm font-semibold" style={{ color: INK }}>
-                Need help with Post-UTME?
-              </p>
-              <p className="text-sm" style={{ color: MUTED }}>
-                Talk to the Campus Guide team on WhatsApp.
-              </p>
+              <p className="text-sm font-bold text-[#181A19]">Need help with UNIPORT Post-UTME?</p>
+              <p className="text-sm text-[#5C5C57]">Talk to the Campus Guide team on WhatsApp.</p>
             </div>
           </div>
           <a
             href={whatsappLink(whatsappMessages.postUtmeHelp())}
             target="_blank"
             rel="noopener noreferrer"
-            className="inline-flex items-center gap-2 rounded-lg px-5 py-2.5 text-sm font-semibold text-white transition-opacity duration-150 hover:opacity-90"
-            style={{ backgroundColor: "#25D366" }}
+            className="inline-flex items-center gap-2 rounded-xl bg-[#25D366] px-5 py-2.5 text-sm font-semibold text-white hover:opacity-90 transition-opacity"
           >
             Chat on WhatsApp
           </a>
@@ -284,19 +337,19 @@ export function PostUtmeHub() {
           paymentType={activePayment}
           userId={userId}
           userEmail={email}
-          userName={username}
+          userName={firstName}
           course={course}
           amount={activePayment === "pdf" ? testConfig.pdfPrice : testConfig.liveTestPrice}
-          title={activePayment === "pdf" ? "Unlock Past Questions" : "Unlock Live Tests"}
+          title={activePayment === "pdf" ? "Unlock UNIPORT Past Questions PDF" : "Unlock UNIPORT Post-UTME CBT"}
           description={
             activePayment === "pdf"
-              ? "One-time payment for permanent PDF access"
-              : "30-day access to unlimited CBT mock tests"
+              ? "One-time payment for permanent PDF access (UNIPORT applicants only)"
+              : "30-day access to UNIPORT Post-UTME CBT mock exams"
           }
           benefitText={
             activePayment === "pdf"
               ? "Instant access to your course PDF after confirmed payment"
-              : "Instant 30-day CBT access after confirmed payment"
+              : "Instant 30-day Post-UTME CBT access after confirmed payment"
           }
           onAccessGranted={handleAccessGranted}
           onClose={() => setActivePayment(null)}
@@ -308,24 +361,43 @@ export function PostUtmeHub() {
 
 export default PostUtmeHub;
 
-function DashboardCard({
-  icon, title, description, linkText, badge, isClickable = false,
+function HubCard({
+  icon,
+  title,
+  description,
+  linkText,
+  badge,
+  isPrimary = false,
+  isClickable = false,
 }: {
-  icon: React.ReactNode; title: string; description: string;
-  linkText?: string; badge?: string; isClickable?: boolean;
+  icon: React.ReactNode;
+  title: string;
+  description: string;
+  linkText?: string;
+  badge?: string;
+  isPrimary?: boolean;
+  isClickable?: boolean;
 }) {
   return (
-    <div className={`rounded-xl border bg-white p-6 transition-colors duration-150 ${isClickable ? "cursor-pointer hover:border-[#2F4EA2]" : ""}`} style={{ borderColor: BORDER }}>
-      <div className="mb-4">{icon}</div>
-      <h3 className="mb-2 text-lg font-bold tracking-tight" style={{ color: INK }}>{title}</h3>
-      <p className="mb-4 text-sm leading-relaxed" style={{ color: MUTED }}>{description}</p>
-      {badge && (
-        <span className="mb-3 inline-block rounded-full px-3 py-1 text-sm" style={{ backgroundColor: "#EEF2FC", color: PRIMARY }}>
-          {badge}
-        </span>
-      )}
+    <div
+      className={`h-full rounded-2xl border bg-white p-6 flex flex-col justify-between transition-colors ${
+        isClickable ? "hover:border-[#2F4EA2]" : ""
+      } ${isPrimary ? "border-[#2F4EA2]" : "border-[#D4D2C9]"}`}
+    >
+      <div>
+        <div className="flex items-start justify-between gap-3 mb-4">
+          <div className="w-11 h-11 rounded-xl bg-[#EEF2FC] flex items-center justify-center shrink-0">{icon}</div>
+          {badge && (
+            <span className="rounded-full px-2.5 py-1 text-xs font-semibold bg-[#EEF2FC] text-[#2F4EA2]">
+              {badge}
+            </span>
+          )}
+        </div>
+        <h3 className="mb-1.5 text-base font-bold text-[#181A19]">{title}</h3>
+        <p className="text-sm text-[#5C5C57] leading-relaxed">{description}</p>
+      </div>
       {linkText && (
-        <div className="mt-2 inline-block rounded-lg px-4 py-2" style={{ backgroundColor: PRIMARY, color: "#FFFFFF", fontWeight: 500 }}>
+        <div className="mt-5 inline-flex items-center justify-center rounded-xl bg-[#2F4EA2] hover:bg-[#243E85] px-4 py-2.5 text-xs font-semibold text-white transition-colors self-start">
           {linkText}
         </div>
       )}
@@ -335,19 +407,20 @@ function DashboardCard({
 
 function ActivityItem({ subject, score, date, meta }: { subject: string; score: number; date: string; meta: string }) {
   return (
-    <div className="flex items-center justify-between border-b py-3 last:border-0" style={{ borderColor: BORDER }}>
+    <div className="flex items-center justify-between border-b border-[#E6E4DC] py-3 last:border-0">
       <div>
-        <p className="font-medium" style={{ color: INK }}>{subject}</p>
-        <p className="text-sm" style={{ color: MUTED }}>{date}</p>
-        <p className="text-sm" style={{ color: MUTED }}>{meta}</p>
+        <p className="text-sm font-semibold text-[#181A19]">{subject}</p>
+        <p className="text-xs text-[#5C5C57]">{date}</p>
+        <p className="text-xs text-[#5C5C57]">{meta}</p>
       </div>
       <div
-        className="rounded-lg px-4 py-2 font-semibold tabular-nums"
-        style={{
-          backgroundColor: score >= 70 ? PRIMARY : score >= 50 ? "#9AA8D4" : "#FDECEC",
-          color: score >= 50 ? "#FFFFFF" : INK,
-          fontVariantNumeric: "tabular-nums",
-        }}
+        className={`rounded-xl px-3.5 py-1.5 text-sm font-bold tabular-nums ${
+          score >= 70
+            ? "bg-emerald-50 text-emerald-700"
+            : score >= 50
+            ? "bg-[#EEF2FC] text-[#2F4EA2]"
+            : "bg-red-50 text-red-700"
+        }`}
       >
         {score}%
       </div>

@@ -35,7 +35,7 @@ export function ResetPassword() {
 
   return (
     <main className="flex min-h-screen items-center justify-center bg-[#F4F6FB] px-4 py-12">
-      <section className="w-full max-w-md rounded-2xl border border-slate-200 bg-white p-8 shadow-xl">
+      <section className="w-full max-w-md rounded-2xl border border-slate-200 bg-white p-8">
         <p className="text-xs font-bold uppercase tracking-[0.2em] text-[#2F4EA2]">Campus Guide</p>
         <h1 className="mt-3 text-2xl font-bold text-slate-950">Choose a new password</h1>
         <p className="mt-2 text-sm leading-6 text-slate-500">Use at least eight characters and avoid passwords you use elsewhere.</p>

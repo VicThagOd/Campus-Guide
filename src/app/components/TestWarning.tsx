@@ -1,88 +1,110 @@
+import { useEffect, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { Alert01Icon, ArrowLeft01Icon, Clock01Icon, DocumentValidationIcon, Shield01Icon } from "hugeicons-react";
+import { useAuth } from "../../context/AuthContext";
 import { testConfig } from "../lib/appState";
+import { fetchUserAccess, isCbtAccessExpired } from "../lib/userAccess";
 
 export function TestWarning() {
+  const { user } = useAuth();
   const navigate = useNavigate();
+  const [authorized, setAuthorized] = useState(false);
+
+  useEffect(() => {
+    let cancelled = false;
+    async function verifyPaidAccess() {
+      if (!user?.id) {
+        navigate("/post-utme");
+        return;
+      }
+      const access = await fetchUserAccess(user.id);
+      const paid = !!access?.cbt_access && !isCbtAccessExpired(access?.cbt_expires_at ?? null);
+      if (cancelled) return;
+      if (!paid) {
+        navigate("/post-utme");
+        return;
+      }
+      setAuthorized(true);
+    }
+    verifyPaidAccess();
+    return () => {
+      cancelled = true;
+    };
+  }, [user?.id, navigate]);
+
+  if (!authorized) {
+    return (
+      <div className="min-h-screen flex items-center justify-center bg-[#FAF9F5] p-6">
+        <p className="text-sm font-semibold text-[#5C5C57]">Checking Post-UTME access...</p>
+      </div>
+    );
+  }
+
   return (
-    <div className="min-h-screen" style={{ backgroundColor: "#F7F8FA" }}>
-      <div className="mx-auto max-w-3xl px-4 py-12">
+    <div className="min-h-screen bg-[#FAF9F5] text-[#181A19]">
+      <div className="mx-auto max-w-3xl px-4 py-10">
         <div className="mb-6">
           <button
-             onClick={() => navigate('/')}
-              className="flex items-center gap-1.5 rounded-lg border px-4 py-1.5 text-sm font-semibold transition-colors duration-150 hover:bg-white"
-                style={{ color: '#2F4EA2', border: '1px solid #BFC3C6' }}
-                    >
-                    <ArrowLeft01Icon size={14} />
-                      Back to Home
-            </button>
+            onClick={() => navigate("/post-utme")}
+            className="inline-flex items-center gap-1.5 rounded-xl border border-[#D4D2C9] bg-white px-4 py-2 text-sm font-semibold text-[#181A19] hover:border-[#2F4EA2] transition-colors cursor-pointer"
+          >
+            <ArrowLeft01Icon size={14} />
+            Back to Post-UTME Hub
+          </button>
         </div>
-        <div className="rounded-xl border bg-white p-8" style={{ borderColor: "#BFC3C6" }}>
+
+        <div className="rounded-2xl border border-[#D4D2C9] bg-white p-6 sm:p-8">
           <div className="mb-8 text-center">
-            <div className="mx-auto mb-4 flex h-20 w-20 items-center justify-center rounded-full" style={{ backgroundColor: "#2F4EA2" }}>
-              <Alert01Icon size={48} color="#FFFFFF" />
+            <div className="mx-auto mb-4 flex h-16 w-16 items-center justify-center rounded-2xl bg-[#2F4EA2] text-white">
+              <Alert01Icon size={32} />
             </div>
-            <h1 className="mb-2" style={{ fontSize: "2rem", fontWeight: 600, color: "#2F4EA2" }}>
-              Test Instructions
+            <h1 className="text-2xl sm:text-3xl font-bold tracking-[-0.02em] text-[#181A19]">
+              UNIPORT Post-UTME Instructions
             </h1>
-            <p style={{ color: "#000000", opacity: 0.7 }}>Please read carefully before starting</p>
+            <p className="mt-1 text-sm text-[#5C5C57]">
+              For University of Port Harcourt (UNIPORT) applicants only
+            </p>
           </div>
 
-          <div className="mb-8 space-y-6">
+          <div className="mb-8 space-y-4">
             <InstructionCard
-              icon={<Clock01Icon size={32} color="#2F4EA2" />}
+              icon={<Clock01Icon size={24} color="#2F4EA2" />}
               title="Timed Test"
-              description={`You have 30 minutes to complete ${testConfig.totalQuestions} questions. The test will auto-submit when the timer runs out.`}
+              description={`You have 30 minutes to complete ${testConfig.totalQuestions} questions. The test auto-submits when the timer runs out.`}
             />
-
             <InstructionCard
-              icon={<Shield01Icon size={32} color="#2F4EA2" />}
+              icon={<Shield01Icon size={24} color="#2F4EA2" />}
               title="Academic Integrity"
-              description="An onscreen calculator is provided for calculation subjects (Mathematics, Physics, Chemistry). Do not use external unauthorized resources or assistance during the test."
+              description="An onscreen calculator is provided for calculation subjects (Mathematics, Physics, Chemistry). Do not use external resources."
             />
-
             <InstructionCard
-              icon={<DocumentValidationIcon size={32} color="#2F4EA2" />}
+              icon={<DocumentValidationIcon size={24} color="#2F4EA2" />}
               title="Scoring Format"
-              description={`This mock exam is scored over ${testConfig.totalPoints} points. Your results will show answered, correct, incorrect, unanswered, and subject-by-subject performance.`}
+              description={`Scored over ${testConfig.totalPoints} points with subject-by-subject breakdown and review after submission.`}
             />
           </div>
 
-          <div className="mb-8 rounded-lg bg-gray-50 p-6">
-            <h3 className="mb-4" style={{ fontSize: "1.125rem", fontWeight: 600, color: "#000000" }}>
-              Important Notes:
-            </h3>
-            <ul className="space-y-2">
-              <li className="flex items-start gap-2">
-                <span style={{ color: "#2F4EA2", fontWeight: 600 }}>-</span>
-                <span style={{ color: "#000000", opacity: 0.8 }}>Ensure you have a stable internet connection.</span>
-              </li>
-              <li className="flex items-start gap-2">
-                <span style={{ color: "#2F4EA2", fontWeight: 600 }}>-</span>
-                <span style={{ color: "#000000", opacity: 0.8 }}>Do not refresh your browser during the test.</span>
-              </li>
-              <li className="flex items-start gap-2">
-                <span style={{ color: "#2F4EA2", fontWeight: 600 }}>-</span>
-                <span style={{ color: "#000000", opacity: 0.8 }}>You can move between questions before final submission.</span>
-              </li>
-              
+          <div className="mb-8 rounded-xl border border-[#E6E4DC] bg-[#FAF9F5] p-5">
+            <h3 className="mb-3 text-sm font-bold text-[#181A19]">Before you begin</h3>
+            <ul className="space-y-2 text-sm text-[#5C5C57]">
+              <li>- Ensure you have a stable internet connection.</li>
+              <li>- Do not refresh your browser during the exam.</li>
+              <li>- You can jump between questions before submitting.</li>
             </ul>
           </div>
 
-          <div className="flex flex-col sm:flex-row items-center justify-center gap-3 sm:gap-4">
+          <div className="flex flex-col sm:flex-row items-center justify-center gap-3">
             <Link
               to="/post-utme"
-              className="w-full sm:w-auto min-h-[44px] inline-flex items-center justify-center rounded-lg border-2 px-8 py-3 transition-colors duration-150 hover:bg-gray-50 text-sm font-semibold"
-              style={{ borderColor: "#2F4EA2", color: "#2F4EA2" }}
+              className="w-full sm:w-auto min-h-[44px] inline-flex items-center justify-center rounded-xl border border-[#D4D2C9] bg-white px-7 py-3 text-sm font-semibold text-[#181A19] hover:border-[#2F4EA2] transition-colors"
             >
               Cancel
             </Link>
             <Link
               to="/test"
-              className="w-full sm:w-auto min-h-[44px] inline-flex items-center justify-center rounded-lg px-8 py-3 transition-opacity duration-150 hover:opacity-90 text-sm font-semibold"
-              style={{ backgroundColor: "#2F4EA2", color: "#FFFFFF" }}
+              className="w-full sm:w-auto min-h-[44px] inline-flex items-center justify-center rounded-xl bg-[#2F4EA2] hover:bg-[#243E85] px-7 py-3 text-sm font-semibold text-white transition-colors"
             >
-              Start Test
+              Start Exam
             </Link>
           </div>
         </div>
@@ -93,13 +115,11 @@ export function TestWarning() {
 
 function InstructionCard({ icon, title, description }: { icon: React.ReactNode; title: string; description: string }) {
   return (
-    <div className="flex items-start gap-4 rounded-lg border border-gray-200 p-4">
-      <div className="mt-1">{icon}</div>
+    <div className="flex items-start gap-4 rounded-xl border border-[#E6E4DC] bg-[#FAF9F5] p-4">
+      <div className="shrink-0 mt-0.5">{icon}</div>
       <div>
-        <h4 className="mb-1" style={{ fontSize: "1.125rem", fontWeight: 600, color: "#000000" }}>
-          {title}
-        </h4>
-        <p style={{ color: "#000000", opacity: 0.7, lineHeight: 1.6 }}>{description}</p>
+        <h3 className="text-sm font-bold text-[#181A19]">{title}</h3>
+        <p className="mt-1 text-sm text-[#5C5C57]">{description}</p>
       </div>
     </div>
   );

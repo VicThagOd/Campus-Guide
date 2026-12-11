@@ -90,7 +90,7 @@ export function Calculator({ onClose }: CalculatorProps) {
 
   return (
     <div className="fixed bottom-4 right-4 sm:bottom-6 sm:right-6 z-50 w-[calc(100vw-2rem)] max-w-[280px]">
-      <div className="rounded-2xl bg-white shadow-2xl border border-gray-200 p-4">
+      <div className="rounded-2xl bg-white border border-gray-200 p-4">
         <div className="flex items-center justify-between mb-3 pb-2 border-b border-gray-100">
           <div className="flex items-center gap-2">
             <span className="w-2 h-2 rounded-full" style={{ backgroundColor: "#2F4EA2" }} />
@@ -124,20 +124,20 @@ export function Calculator({ onClose }: CalculatorProps) {
           {/* Row 1 */}
           <button
             onClick={handleClear}
-            className="col-span-2 min-h-[44px] bg-red-600 text-white rounded-xl text-sm font-bold hover:bg-red-700 active:scale-95 transition-all shadow-sm"
+            className="col-span-2 min-h-[44px] bg-red-600 text-white rounded-xl text-sm font-bold hover:bg-red-700 active:scale-95 transition-all"
           >
             C
           </button>
           <button
             onClick={handleBackspace}
             aria-label="Backspace"
-            className="min-h-[44px] bg-amber-500 text-white rounded-xl text-sm font-bold hover:bg-amber-600 active:scale-95 transition-all shadow-sm"
+            className="min-h-[44px] bg-amber-500 text-white rounded-xl text-sm font-bold hover:bg-amber-600 active:scale-95 transition-all"
           >
             ←
           </button>
           <button
             onClick={() => handleOperation("÷")}
-            className="min-h-[44px] text-white rounded-xl text-base font-bold active:scale-95 transition-all shadow-sm"
+            className="min-h-[44px] text-white rounded-xl text-base font-bold active:scale-95 transition-all"
             style={{ backgroundColor: "#2F4EA2" }}
           >
             ÷
@@ -164,7 +164,7 @@ export function Calculator({ onClose }: CalculatorProps) {
           </button>
           <button
             onClick={() => handleOperation("×")}
-            className="min-h-[44px] text-white rounded-xl text-base font-bold active:scale-95 transition-all shadow-sm"
+            className="min-h-[44px] text-white rounded-xl text-base font-bold active:scale-95 transition-all"
             style={{ backgroundColor: "#2F4EA2" }}
           >
             ×
@@ -191,7 +191,7 @@ export function Calculator({ onClose }: CalculatorProps) {
           </button>
           <button
             onClick={() => handleOperation("-")}
-            className="min-h-[44px] text-white rounded-xl text-base font-bold active:scale-95 transition-all shadow-sm"
+            className="min-h-[44px] text-white rounded-xl text-base font-bold active:scale-95 transition-all"
             style={{ backgroundColor: "#2F4EA2" }}
           >
             −
@@ -218,7 +218,7 @@ export function Calculator({ onClose }: CalculatorProps) {
           </button>
           <button
             onClick={() => handleOperation("+")}
-            className="min-h-[44px] text-white rounded-xl text-base font-bold active:scale-95 transition-all shadow-sm"
+            className="min-h-[44px] text-white rounded-xl text-base font-bold active:scale-95 transition-all"
             style={{ backgroundColor: "#2F4EA2" }}
           >
             +
@@ -239,7 +239,7 @@ export function Calculator({ onClose }: CalculatorProps) {
           </button>
           <button
             onClick={handleEquals}
-            className="min-h-[44px] bg-green-600 text-white rounded-xl text-base font-bold hover:bg-green-700 active:scale-95 transition-all shadow-sm"
+            className="min-h-[44px] bg-green-600 text-white rounded-xl text-base font-bold hover:bg-green-700 active:scale-95 transition-all"
           >
             =
           </button>

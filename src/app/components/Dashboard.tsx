@@ -32,6 +32,11 @@ import {
 import { useAuth } from "../../context/AuthContext";
 import { hasSupabaseEnv } from "../../lib/env";
 import { supabase } from "../../lib/supabase";
+import { whatsappLink, whatsappMessages } from "../../lib/whatsapp";
+import { getFirstName } from "../../lib/userDisplay";
+import { JambCrestIcon } from "./jamb/JambCrestIcon";
+import { UniportCrestIcon } from "./UniportCrestIcon";
+import { PiWhatsappLogoBold } from "react-icons/pi";
 import { SEO } from "./SEO";
 
 const PRIMARY = "#2F4EA2";
@@ -41,10 +46,16 @@ const BORDER = "#BFC3C6";
 
 const aspirantTiles = [
   {
+    label: "JAMB UTME CBT Practice",
+    description: "Authentic past questions, 180-question mocks and daily leaderboard",
+    to: "/jamb",
+    icon: <JambCrestIcon className="w-9 h-9" />,
+  },
+  {
     label: "Post-UTME Practice",
     description: "Past questions, CBT mock tests and your performance",
     to: "/post-utme",
-    icon: <PiExamDuotone size={36} color={PRIMARY} />,
+    icon: <UniportCrestIcon className="w-9 h-9" />,
   },
   {
     label: "Aspirant Hub",
@@ -127,23 +138,26 @@ export function Dashboard() {
   }, []);
 
   useEffect(() => {
-    if (!profile || !hasSupabaseEnv) {
-      if (profile) setIsFirstLogin(false);
-      return;
-    }
-    const first = !profile.last_login_at;
+    if (!profile) return;
+    const localKey = `cg_welcome_shown_${profile.id}`;
+    const alreadyShownLocally = localStorage.getItem(localKey) === "true";
+    const first = !alreadyShownLocally && !profile.last_login_at;
     setIsFirstLogin(first);
-    if (first) {
+    try {
+      localStorage.setItem(localKey, "true");
+    } catch {}
+    if (hasSupabaseEnv && !profile.last_login_at) {
       supabase
         .from("profiles")
         .update({ last_login_at: new Date().toISOString() })
-        .eq("id", profile.id);
+        .eq("id", profile.id)
+        .then(() => {});
     }
   }, [profile?.id]);
 
   if (!profile || isFirstLogin === null) return null;
 
-  const username = profile.username || profile.name || "Student";
+  const firstName = getFirstName(profile, profile.email, "Student");
   const isAspirant = profile.user_type !== 'student';
   const hubTiles = isAspirant ? aspirantTiles : studentTiles;
   const roleLabel = isAspirant ? 'Aspirant' : 'Student';
@@ -177,7 +191,7 @@ export function Dashboard() {
         <header className="mb-8 sm:mb-12 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
           <div className="min-w-0">
             <p className="text-base sm:text-lg font-medium tracking-tight truncate" style={{ color: INK }}>
-              {isFirstLogin ? "Welcome" : "Welcome back"}, <span className="font-semibold">{username}</span>
+              {isFirstLogin ? "Welcome" : "Welcome back"}, <span className="font-semibold">{firstName}</span>
             </p>
             <p className="text-xs sm:text-sm" style={{ color: MUTED }}>
               {roleLabel} Dashboard
@@ -187,7 +201,7 @@ export function Dashboard() {
             {isAspirant && (
               <button
                 onClick={() => { setShowPromotionModal(true); setPromotionStep("confirm"); setPromotionAgreed(false); }}
-                className="flex items-center gap-1.5 rounded-lg px-2.5 sm:px-3 py-1.5 sm:py-2 text-xs sm:text-sm font-semibold text-white transition-opacity duration-150 hover:opacity-90 shadow-sm"
+                className="flex items-center gap-1.5 rounded-lg px-2.5 sm:px-3 py-1.5 sm:py-2 text-xs sm:text-sm font-semibold text-white transition-opacity duration-150 hover:opacity-90"
                 style={{ backgroundColor: "#16A34A" }}
               >
                 <RiUserSharedLine size={15} />
@@ -205,7 +219,7 @@ export function Dashboard() {
               </button>
               {notificationsOpen && (
                 <div
-                  className="absolute right-0 top-10 sm:top-11 z-20 w-60 sm:w-64 rounded-xl border bg-white p-4 shadow-md"
+                  className="absolute right-0 top-10 sm:top-11 z-20 w-60 sm:w-64 rounded-xl border bg-white p-4"
                   style={{ borderColor: BORDER }}
                 >
                   <p className="mb-1 text-sm font-semibold" style={{ color: INK }}>Notifications</p>
@@ -246,12 +260,24 @@ export function Dashboard() {
             </Link>
           ))}
         </div>
+
+        <div className="mt-6 flex justify-end">
+          <a
+            href={whatsappLink(whatsappMessages.generalInquiry())}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="inline-flex items-center gap-2 rounded-xl border border-gray-200 bg-white px-4 py-2.5 text-xs font-semibold text-[#111827] hover:border-[#2F4EA2] transition-colors"
+          >
+            <PiWhatsappLogoBold className="w-4 h-4 text-[#16A34A] shrink-0" />
+            <span>Contact Campus Guide</span>
+          </a>
+        </div>
       </div>
 
       {/* Promotion Modal */}
       {showPromotionModal && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4">
-          <div className="w-full max-w-md rounded-2xl bg-white p-6 shadow-xl">
+          <div className="w-full max-w-md rounded-2xl bg-white p-6">
             {promotionStep === "congrats" ? (
               <div className="text-center">
                 <span className="mx-auto mb-4 flex h-16 w-16 items-center justify-center rounded-full" style={{ backgroundColor: "#DCFCE7" }}>

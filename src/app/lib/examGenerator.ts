@@ -28,8 +28,11 @@ interface JSONFile {
 // Cache for loaded questions
 let questionsCache: Record<string, ExamQuestion[]> = {};
 
-// Import all JSON files using Vite's glob
-const jsonModules = import.meta.glob<{ default: JSONFile }>("../../data/**/*.json", { eager: true });
+// Import only faculty Post-UTME JSON files using Vite's glob (excluding separate JAMB banks)
+const jsonModules = import.meta.glob<{ default: JSONFile }>(
+  ["../../data/**/*.json", "!../../data/jamb/**"],
+  { eager: true }
+);
 
 // Parse all JSON files on initialization
 function initializeQuestions(): void {

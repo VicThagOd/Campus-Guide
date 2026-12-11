@@ -10,11 +10,12 @@ export interface TicketOrderItem {
 
 export interface InitializeFlutterwavePaymentParams {
   amount: number;
-  paymentType: "pdf" | "cbt" | "ticket" | "inspection" | "tier" | "pageant";
+  paymentType: "pdf" | "cbt" | "jamb" | "ticket" | "inspection" | "tier";
   userId: string;
   email: string;
   name: string;
   course: string;
+  months?: number;
   eventId?: string;
   tierId?: string;
   tierName?: string;
@@ -22,8 +23,6 @@ export interface InitializeFlutterwavePaymentParams {
   items?: TicketOrderItem[];
   accommodationId?: string;
   whatsappNumber?: string;
-  contestantId?: string;
-  contestantData?: any;
 }
 
 export async function initializeFlutterwavePayment(

@@ -10,7 +10,7 @@ export default function App() {
     return (
       <HelmetProvider>
         <div className="min-h-screen px-4 py-12" style={{ backgroundColor: "#BFC3C6" }}>
-          <div className="mx-auto max-w-2xl rounded-lg bg-white p-8 shadow-md">
+          <div className="mx-auto max-w-2xl rounded-lg bg-white p-8">
             <h1 className="mb-4" style={{ fontSize: "1.75rem", fontWeight: 700, color: "#000000" }}>
               Local setup needed
             </h1>

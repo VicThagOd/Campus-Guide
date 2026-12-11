@@ -384,7 +384,7 @@ export function Events() {
               return (
                 <article
                   key={event.id}
-                  className="flex flex-col overflow-hidden rounded-2xl border bg-white shadow-sm transition-shadow hover:shadow-md sm:flex-row"
+                  className="flex flex-col overflow-hidden rounded-2xl border bg-white transition-shadow hover: sm:flex-row"
                   style={{ borderColor: BORDER }}
                 >
                   {event.banner_image_url ? (
@@ -508,7 +508,7 @@ export function Events() {
                                       {groupTickets.map((t) => (
                                         <div
                                           key={t.id}
-                                          className="flex items-center gap-2 rounded-lg bg-white border px-2.5 py-1.5 text-xs shadow-xs"
+                                          className="flex items-center gap-2 rounded-lg bg-white border px-2.5 py-1.5 text-xs"
                                           style={{ borderColor: "#E5E7EB" }}
                                         >
                                           <span className="font-mono font-bold text-gray-800">{t.ticket_code}</span>
@@ -544,7 +544,7 @@ export function Events() {
                             </span>
                             <button
                               onClick={() => openPurchaseModal(event)}
-                              className="inline-flex items-center gap-2 rounded-xl px-5 py-2.5 text-sm font-bold text-white shadow-sm transition-all duration-150 hover:opacity-95 hover:shadow"
+                              className="inline-flex items-center gap-2 rounded-xl px-5 py-2.5 text-sm font-bold text-white transition-all duration-150 hover:opacity-95 hover:shadow"
                               style={{ backgroundColor: PRIMARY }}
                             >
                               <Ticket01Icon size={16} />
@@ -601,7 +601,7 @@ export function Events() {
       {/* Multi-Ticket Purchase Modal */}
       {purchasingEvent && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 p-4 overflow-y-auto backdrop-blur-xs">
-          <div className="relative w-full max-w-lg rounded-2xl bg-white p-6 sm:p-7 shadow-2xl my-8">
+          <div className="relative w-full max-w-lg rounded-2xl bg-white p-6 sm:p-7 my-8">
             <button
               onClick={closePurchaseModal}
               className="absolute right-4 top-4 rounded-full p-1.5 text-gray-400 hover:bg-gray-100 hover:text-gray-700 transition-colors"
@@ -760,7 +760,7 @@ export function Events() {
                 type="button"
                 onClick={handlePurchaseTickets}
                 disabled={purchasing || totalTicketsSelected <= 0}
-                className="flex-2 inline-flex items-center justify-center gap-2 rounded-xl py-3 text-sm font-bold text-white shadow-sm transition-all hover:opacity-95 disabled:opacity-50"
+                className="flex-2 inline-flex items-center justify-center gap-2 rounded-xl py-3 text-sm font-bold text-white transition-all hover:opacity-95 disabled:opacity-50"
                 style={{ backgroundColor: PRIMARY }}
               >
                 {purchasing ? (
@@ -782,7 +782,7 @@ export function Events() {
       {/* Official Receipt Modal matching media_1789312410620.png */}
       {activeReceipt && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 p-4 overflow-y-auto backdrop-blur-xs">
-          <div className="relative w-full max-w-2xl rounded-2xl bg-white p-6 sm:p-8 shadow-2xl my-8 print:p-0 print:shadow-none print:max-w-none print:w-full">
+          <div className="relative w-full max-w-2xl rounded-2xl bg-white p-6 sm:p-8 my-8 print:p-0 print:shadow-none print:max-w-none print:w-full">
             {/* Modal Controls (Hidden when printing) */}
             <div className="flex items-center justify-between pb-4 mb-4 border-b border-gray-200 print:hidden">
               <span className="text-xs font-bold text-gray-500 uppercase tracking-wider">Official Payment Receipt</span>
@@ -945,7 +945,7 @@ export function Events() {
             </div>
 
             {copiedCode && (
-              <div className="fixed bottom-6 right-6 z-50 rounded-lg bg-gray-900 px-4 py-2 text-xs font-bold text-white shadow-lg animate-fade-in print:hidden">
+              <div className="fixed bottom-6 right-6 z-50 rounded-lg bg-gray-900 px-4 py-2 text-xs font-bold text-white animate-fade-in print:hidden">
                 Code copied to clipboard: {copiedCode}
               </div>
             )}

@@ -1,12 +1,11 @@
-import { Link, useNavigate } from "react-router-dom";
-import { ArrowLeft01Icon, CallIcon, Location01Icon, Mail01Icon } from "hugeicons-react";
+import { CallIcon, Location01Icon, Mail01Icon } from "hugeicons-react";
 import { SiFacebook, SiTiktok, SiWhatsapp } from "react-icons/si";
 import { useAuth } from "../../context/AuthContext";
 import { SEO } from "./SEO";
+import { BackButton } from "./BackButton";
 import { whatsappLink, whatsappMessages } from "../../lib/whatsapp";
 
 export function Contact() {
-  const navigate = useNavigate();
   const { user } = useAuth();
   const backTarget = user ? "/dashboard" : "/";
   const backLabel = user ? "Back to Dashboard" : "Back to Home";
@@ -20,14 +19,7 @@ export function Contact() {
       />
       <div className="max-w-4xl mx-auto px-4 py-12">
         <div className="mb-6">
-          <button
-            onClick={() => navigate(backTarget)}
-                      className="flex items-center gap-1.5 rounded-lg border px-4 py-1.5 text-sm font-semibold transition-colors duration-150 hover:bg-white"
-                      style={{ color: '#2F4EA2', border: '1px solid #BFC3C6' }}
-                    >
-                      <ArrowLeft01Icon size={14} />
-                      Back to Home
-           </button>
+          <BackButton to={backTarget} label={backLabel} />
         </div>
         <div className="text-center mb-12">
           <h1 className="mb-4" style={{ fontSize: '2rem', fontWeight: 600, color: '#2F4EA2' }}>
@@ -39,11 +31,9 @@ export function Contact() {
         </div>
 
         <div className="grid grid-cols-1 md:grid-cols-2 gap-6 mb-12">
-          <div className="bg-white rounded-lg  p-6 border">
-            <div className="flex items-start gap-4">
-              <div className="w-12 h-12 rounded-lg flex items-center justify-center" style={{ backgroundColor: '#2F4EA2' }}>
-                <Mail01Icon size={24} color="#FFFFFF" />
-              </div>
+          <div className="bg-white rounded-lg p-6 border">
+            <div className="flex items-start gap-3">
+              <Mail01Icon size={22} color="#2F4EA2" className="mt-0.5 shrink-0" />
               <div>
                 <h3 className="mb-2" style={{ fontSize: '1.125rem', fontWeight: 600, color: '#000000' }}>
                   Email
@@ -59,11 +49,9 @@ export function Contact() {
             </div>
           </div>
 
-          <div className="bg-white rounded-lg  p-6 border">
-            <div className="flex items-start gap-4">
-              <div className="w-12 h-12 rounded-lg flex items-center justify-center" style={{ backgroundColor: '#2F4EA2' }}>
-                <CallIcon size={24} color="#FFFFFF" />
-              </div>
+          <div className="bg-white rounded-lg p-6 border">
+            <div className="flex items-start gap-3">
+              <CallIcon size={22} color="#2F4EA2" className="mt-0.5 shrink-0" />
               <div>
                 <h3 className="mb-2" style={{ fontSize: '1.125rem', fontWeight: 600, color: '#000000' }}>
                   Phone
@@ -86,11 +74,9 @@ export function Contact() {
             </div>
           </div>
 
-          <div className="bg-white rounded-lg  p-6 border">
-            <div className="flex items-start gap-4">
-              <div className="w-12 h-12 rounded-lg flex items-center justify-center" style={{ backgroundColor: '#2F4EA2' }}>
-                <Location01Icon size={24} color="#FFFFFF" />
-              </div>
+          <div className="bg-white rounded-lg p-6 border">
+            <div className="flex items-start gap-3">
+              <Location01Icon size={22} color="#2F4EA2" className="mt-0.5 shrink-0" />
               <div>
                 <h3 className="mb-2" style={{ fontSize: '1.125rem', fontWeight: 600, color: '#000000' }}>
                   Address
@@ -102,84 +88,62 @@ export function Contact() {
             </div>
           </div>
 
-          <div className="bg-white rounded-lg  p-6 border">
-  <div className="flex items-start gap-4">
-    {/* Updated background to the official WhatsApp Brand Green #25D366 */}
-    <div className="w-12 h-12 rounded-lg flex items-center justify-center" style={{ backgroundColor: '#25D366' }}>
-      <SiWhatsapp size={24} color="#FFFFFF" />
-    </div>
-    <div>
-      <h3 className="mb-2" style={{ fontSize: '1.125rem', fontWeight: 600, color: '#000000' }}>
-        WhatsApp
-      </h3>
-      <a
-        href={whatsappLink(whatsappMessages.generalInquiry())}
-        target="_blank"
-        rel="noopener noreferrer"
-        className="hover:opacity-70 transition-opacity font-medium"
-        style={{ color: '#25D366' }}
-      >
-        Chat with us (+234 810 903 0024)
-      </a>
-    </div>
-  </div>
-</div>
+          <div className="bg-white rounded-lg p-6 border">
+            <div className="flex items-start gap-3">
+              <SiWhatsapp size={22} color="#25D366" className="mt-0.5 shrink-0" />
+              <div>
+                <h3 className="mb-2" style={{ fontSize: '1.125rem', fontWeight: 600, color: '#000000' }}>
+                  WhatsApp
+                </h3>
+                <a
+                  href={whatsappLink(whatsappMessages.generalInquiry())}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="hover:opacity-70 transition-opacity font-medium"
+                  style={{ color: '#25D366' }}
+                >
+                  Chat with us (+234 810 903 0024)
+                </a>
+              </div>
+            </div>
+          </div>
         </div>
 
-        <div className="bg-white rounded-lg  p-8 border mb-12">
-          <h2 className="mb-6 text-center" style={{ fontSize: '1.5rem', fontWeight: 600, color: '#000000' }}>
+        <div className="bg-white rounded-lg p-8 border mb-12">
+          <h2 className="mb-8 text-center" style={{ fontSize: '1.5rem', fontWeight: 600, color: '#000000' }}>
             Follow Us on Social Media
           </h2>
-          <div className="flex items-center justify-center gap-6">
-  {/* WhatsApp */}
-  <a
-    href="https://whatsapp.com/channel/0029Vb8O43vJ93webh9WiA2t"
-    target="_blank"
-    rel="noopener noreferrer"
-    className="flex flex-col items-center gap-2 hover:opacity-70 transition-opacity"
-  >
-    <div className="w-16 h-16 rounded-full flex items-center justify-center" style={{ backgroundColor: '#25D366' }}>
-      <SiWhatsapp size={32} color="#FFFFFF" />
-    </div>
-    <span style={{ color: '#000000', fontWeight: 500 }}>WhatsApp</span>
-  </a>
+          <div className="flex flex-wrap items-center justify-center gap-12 sm:gap-20">
+            <a
+              href="https://whatsapp.com/channel/0029Vb8O43vJ93webh9WiA2t"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="flex flex-col items-center gap-2 hover:opacity-70 transition-opacity"
+            >
+              <SiWhatsapp size={28} color="#25D366" />
+              <span style={{ color: '#000000', fontWeight: 500 }}>WhatsApp Channel</span>
+            </a>
 
-  {/* Facebook */}
-  <a
-    href="https://www.facebook.com/profile.php?id=61555729226768"
-    target="_blank"
-    rel="noopener noreferrer"
-    className="flex flex-col items-center gap-2 hover:opacity-70 transition-opacity"
-  >
-    <div className="w-16 h-16 rounded-full flex items-center justify-center" style={{ backgroundColor: '#1877F2' }}>
-      <SiFacebook size={32} color="#FFFFFF" />
-    </div>
-    <span style={{ color: '#000000', fontWeight: 500 }}>Facebook</span>
-  </a>
+            <a
+              href="https://www.facebook.com/profile.php?id=61555729226768"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="flex flex-col items-center gap-2 hover:opacity-70 transition-opacity"
+            >
+              <SiFacebook size={28} color="#1877F2" />
+              <span style={{ color: '#000000', fontWeight: 500 }}>Facebook</span>
+            </a>
 
-  {/* TikTok */}
-  <a
-    href="https://www.tiktok.com/@campus.guide?_r=1&_t=ZS-95tEylhdaOT"
-    target="_blank"
-    rel="noopener noreferrer"
-    className="flex flex-col items-center gap-2 hover:opacity-70 transition-opacity"
-  >
-    <div className="w-16 h-16 rounded-full flex items-center justify-center" style={{ backgroundColor: '#000000' }}>
-      <SiTiktok size={32} color="#FFFFFF" />
-    </div>
-    <span style={{ color: '#000000', fontWeight: 500 }}>TikTok</span>
-  </a>
-</div>
-        </div>
-
-        <div className="text-center">
-          <Link
-            to={backTarget}
-            className="inline-block px-8 py-3 rounded-lg border-2 transition-all hover:opacity-70"
-            style={{ borderColor: '#2F4EA2', color: '#2F4EA2', fontWeight: 500 }}
-          >
-            {backLabel}
-          </Link>
+            <a
+              href="https://www.tiktok.com/@campus.guide?_r=1&_t=ZS-95tEylhdaOT"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="flex flex-col items-center gap-2 hover:opacity-70 transition-opacity"
+            >
+              <SiTiktok size={28} color="#000000" />
+              <span style={{ color: '#000000', fontWeight: 500 }}>TikTok</span>
+            </a>
+          </div>
         </div>
       </div>
     </div>

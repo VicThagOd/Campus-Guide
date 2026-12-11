@@ -1,6 +1,7 @@
 import { useMemo, useState } from "react";
 import { useLocation, useNavigate, useParams } from "react-router-dom";
-import { ArrowLeft01Icon, Cancel01Icon, CheckmarkCircle02Icon } from "hugeicons-react";
+import { Cancel01Icon, CheckmarkCircle02Icon } from "hugeicons-react";
+import { BackButton } from "./BackButton";
 import { useAuth } from "../../context/AuthContext";
 import { ExamReviewPayload, ExamReviewQuestion, getAppState } from "../lib/appState";
 
@@ -141,14 +142,7 @@ export function ExamReview() {
     <div className="min-h-screen" style={{ backgroundColor: "#F7F8FA" }}>
       <div className="mx-auto max-w-5xl px-4 py-8">
         <div className="mb-5 flex items-center justify-between gap-4">
-          <button
-             onClick={() => navigate('/')}
-                      className="flex items-center gap-1.5 rounded-lg border px-4 py-1.5 text-sm font-semibold transition-colors duration-150 hover:bg-white"
-                      style={{ color: '#2F4EA2', border: '1px solid #BFC3C6' }}
-                    >
-                      <ArrowLeft01Icon size={14} />
-                      Back to Home
-          </button>
+          <BackButton to="/" label="Back to Home" />
 
           <div className="flex flex-wrap items-center justify-end gap-3 text-sm">
             <span className="inline-flex items-center gap-1 rounded-full border bg-white px-3 py-1" style={{ borderColor: "#BFC3C6" }}>

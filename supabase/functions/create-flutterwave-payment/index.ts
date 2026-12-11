@@ -1,11 +1,6 @@
 // supabase/functions/create-flutterwave-payment/index.ts
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
-
-const CORS_HEADERS = {
-  "Access-Control-Allow-Origin": "*",
-  "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type",
-  "Access-Control-Allow-Methods": "POST, OPTIONS",
-};
+import { getCorsHeaders } from "../_shared/cors.ts";
 
 const PRODUCT_AMOUNTS = {
   pdf: 2010.75,
@@ -21,11 +16,12 @@ interface TicketItem {
 
 interface CreatePaymentPayload {
   amount: number;
-  paymentType: "pdf" | "cbt" | "ticket" | "inspection" | "tier" | "pageant";
+  paymentType: "pdf" | "cbt" | "jamb" | "ticket" | "inspection" | "tier" | "pageant";
   userId?: string;
   email: string;
   name: string;
   course?: string;
+  months?: number;
   eventId?: string;
   tierId?: string;
   tierName?: string;
@@ -37,9 +33,9 @@ interface CreatePaymentPayload {
   contestantData?: any;
 }
 
-// Build a unique tx_ref for Flutterwave
+// Build a unique, unpredictable tx_ref for Flutterwave
 function buildTxRef(paymentType: string): string {
-  return `cg_${paymentType}_${Date.now()}`;
+  return `cg_${paymentType}_${crypto.randomUUID()}`;
 }
 
 const supabase = createClient(
@@ -48,11 +44,12 @@ const supabase = createClient(
 );
 
 Deno.serve(async (req) => {
+  const corsHeaders = getCorsHeaders(req);
   if (req.method === "OPTIONS") {
-    return new Response("ok", { headers: CORS_HEADERS });
+    return new Response("ok", { headers: corsHeaders });
   }
   if (req.method !== "POST") {
-    return new Response("Method not allowed", { status: 405, headers: CORS_HEADERS });
+    return new Response("Method not allowed", { status: 405, headers: corsHeaders });
   }
 
   try {
@@ -62,8 +59,18 @@ Deno.serve(async (req) => {
     if (!secretKey) {
       return new Response("Flutterwave payment environment is not configured.", {
         status: 500,
-        headers: CORS_HEADERS,
+        headers: corsHeaders,
       });
+    }
+
+    const authHeader = req.headers.get("authorization") || "";
+    const token = authHeader.startsWith("Bearer ") ? authHeader.slice(7).trim() : "";
+    let authedUserId: string | null = null;
+    if (token) {
+      const { data: authData, error: authErr } = await supabase.auth.getUser(token);
+      if (!authErr && authData?.user?.id) {
+        authedUserId = authData.user.id;
+      }
     }
 
     const payload = (await req.json()) as CreatePaymentPayload;
@@ -83,34 +90,71 @@ Deno.serve(async (req) => {
       contestantData,
     } = payload;
 
-    const UUID_REGEX = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
-    const userId = (payload.userId && UUID_REGEX.test(payload.userId))
-      ? payload.userId
-      : "00000000-0000-0000-0000-000000000000";
+    if ((paymentType === "jamb" || paymentType === "cbt" || paymentType === "pdf") && !authedUserId) {
+      return new Response("Authentication required to purchase this subscription.", { status: 401, headers: corsHeaders });
+    }
+
+    const userId = authedUserId || "00000000-0000-0000-0000-000000000000";
     const course = payload.course || "General";
 
     if (!email || !name) {
-      return new Response("Missing required payment fields (email, name).", { status: 400, headers: CORS_HEADERS });
+      return new Response("Missing required payment fields (email, name).", { status: 400, headers: corsHeaders });
     }
+
+    const validMonths = Math.max(1, Math.min(4, Math.floor(Number(payload.months) || 1)));
+
+    let sanitizedItems = items;
 
     // Verify amount based on product type
     let basePrice = 0;
-    if (paymentType === "cbt" || paymentType === "pdf") {
+    if (paymentType === "jamb") {
+      basePrice = validMonths * 1000;
+    } else if (paymentType === "cbt" || paymentType === "pdf") {
       basePrice = 2000;
     } else if (paymentType === "inspection") {
       basePrice = 5000;
       if (!accommodationId || !whatsappNumber) {
-        return new Response("Missing accommodation inspection details.", { status: 400, headers: CORS_HEADERS });
+        return new Response("Missing accommodation inspection details.", { status: 400, headers: corsHeaders });
       }
     } else if (paymentType === "pageant") {
       basePrice = 1000;
     } else if (paymentType === "ticket") {
       if (!eventId) {
-        return new Response("Missing event ticket details.", { status: 400, headers: CORS_HEADERS });
+        return new Response("Missing event ticket details.", { status: 400, headers: corsHeaders });
       }
       
       if (items && Array.isArray(items) && items.length > 0) {
-        basePrice = items.reduce((sum, it) => sum + ((Number(it.tierPrice) || 0) * (Number(it.quantity) || 1)), 0);
+        const { data: eventTiers, error: tiersErr } = await supabase
+          .from("event_tiers")
+          .select("id, tier_name, tier_price")
+          .eq("event_id", eventId);
+
+        if (tiersErr || !eventTiers || eventTiers.length === 0) {
+          return new Response("Event tier details not found.", { status: 400, headers: corsHeaders });
+        }
+
+        const rebuiltItems: TicketItem[] = [];
+        for (const it of items) {
+          const qty = Math.floor(Number(it.quantity));
+          if (!Number.isFinite(qty) || qty < 1 || qty > 20) {
+            return new Response("Invalid ticket quantity.", { status: 400, headers: corsHeaders });
+          }
+          const matchedTier = eventTiers.find(
+            (t: any) => (it.tierId && t.id === it.tierId) || t.tier_name === it.tierName
+          );
+          if (!matchedTier) {
+            return new Response("Invalid event ticket tier selected.", { status: 400, headers: corsHeaders });
+          }
+          const dbPrice = Number(matchedTier.tier_price) || 0;
+          basePrice += dbPrice * qty;
+          rebuiltItems.push({
+            tierId: matchedTier.id,
+            tierName: matchedTier.tier_name,
+            tierPrice: dbPrice,
+            quantity: qty,
+          });
+        }
+        sanitizedItems = rebuiltItems;
       } else if (tierName) {
         // Fetch tier price from the database
         const { data: tier, error: tierError } = await supabase
@@ -121,7 +165,7 @@ Deno.serve(async (req) => {
           .single();
 
         if (tierError || !tier) {
-          return new Response("Event tier details not found.", { status: 400, headers: CORS_HEADERS });
+          return new Response("Event tier details not found.", { status: 400, headers: corsHeaders });
         }
         basePrice = Number(tier.tier_price) || 0;
       } else {
@@ -133,13 +177,13 @@ Deno.serve(async (req) => {
           .single();
 
         if (eventError || !event) {
-          return new Response("Event details not found.", { status: 400, headers: CORS_HEADERS });
+          return new Response("Event details not found.", { status: 400, headers: corsHeaders });
         }
         basePrice = Number(event.ticket_price) || 0;
       }
     } else if (paymentType === "tier") {
       if (!eventId || !tierName || !whatsappNumber) {
-        return new Response("Missing event tier ticket details.", { status: 400, headers: CORS_HEADERS });
+        return new Response("Missing event tier ticket details.", { status: 400, headers: corsHeaders });
       }
       // Fetch tier price from the database
       const { data: tier, error: tierError } = await supabase
@@ -150,11 +194,11 @@ Deno.serve(async (req) => {
         .single();
 
       if (tierError || !tier) {
-        return new Response("Event tier details not found.", { status: 400, headers: CORS_HEADERS });
+        return new Response("Event tier details not found.", { status: 400, headers: corsHeaders });
       }
       basePrice = Number(tier.tier_price) || 0;
     } else {
-      return new Response("Invalid payment type.", { status: 400, headers: CORS_HEADERS });
+      return new Response("Invalid payment type.", { status: 400, headers: corsHeaders });
     }
 
     // Calculate Flutterwave processing fee (1.4% for local transactions)
@@ -162,32 +206,39 @@ Deno.serve(async (req) => {
     const expectedAmount = paymentType === "pageant" ? 1000 : (basePrice + flwFee);
 
     // Verify amount is within a reasonable difference (allowing minor rounding differences, card fees, or flat price)
-    if (paymentType === "pageant") {
+    if (paymentType === "jamb") {
+      if (amount < basePrice - 50 || amount > expectedAmount + 100) {
+        return new Response(`Subscription amount mismatch. Expected ₦${basePrice.toLocaleString()}.`, {
+          status: 400,
+          headers: corsHeaders,
+        });
+      }
+    } else if (paymentType === "pageant") {
       if (Math.abs(amount - 1000) > 50.0 && Math.abs(amount - 1014) > 50.0) {
         return new Response(`Pageant payment amount mismatch. Expected ₦1,000.`, {
           status: 400,
-          headers: CORS_HEADERS,
+          headers: corsHeaders,
         });
       }
     } else if (paymentType === "cbt" || paymentType === "pdf") {
       if (amount < 1950 || amount > 2100) {
         return new Response(`Payment amount does not match the product cost (expected: ₦${expectedAmount.toFixed(2)}).`, {
           status: 400,
-          headers: CORS_HEADERS,
+          headers: corsHeaders,
         });
       }
     } else if (paymentType === "inspection") {
       if (amount < 4900 || amount > 5200) {
         return new Response(`Payment amount mismatch for accommodation inspection. Expected ₦5,000.`, {
           status: 400,
-          headers: CORS_HEADERS,
+          headers: corsHeaders,
         });
       }
     } else {
       if (Math.abs(amount - expectedAmount) > 100.0 && Math.abs(amount - basePrice) > 100.0) {
         return new Response(`Payment amount does not match the product cost (expected: ₦${expectedAmount.toFixed(2)}).`, {
           status: 400,
-          headers: CORS_HEADERS,
+          headers: corsHeaders,
         });
       }
     }
@@ -254,18 +305,21 @@ Deno.serve(async (req) => {
         tierId,
         tierName,
         ticketPrice: basePrice,
-        items,
+        items: sanitizedItems,
         accommodationId,
         whatsappNumber,
         contestantId: activeContestantId,
         contestantData,
         basePrice,
+        expectedAmount: Math.round(basePrice * 100) / 100,
+        currency: "NGN",
+        months: paymentType === "jamb" ? validMonths : undefined,
       },
     });
 
     if (pendingError) {
       console.error("Failed to save pending payment", pendingError);
-      return new Response("Could not initialize payment.", { status: 500, headers: CORS_HEADERS });
+      return new Response("Could not initialize payment.", { status: 500, headers: corsHeaders });
     }
 
     // ----- FLUTTERWAVE STANDARD INITIALIZATION -----
@@ -286,7 +340,9 @@ Deno.serve(async (req) => {
         },
         customizations: {
           title:
-            paymentType === "pdf"
+            paymentType === "jamb"
+              ? "UTME Subscription"
+              : paymentType === "pdf"
               ? "Past Questions PDF"
               : paymentType === "cbt"
               ? "CBT Access"
@@ -296,7 +352,9 @@ Deno.serve(async (req) => {
               ? "Pageant Registration"
               : "Event Ticket Purchase",
           description:
-            paymentType === "pdf"
+            paymentType === "jamb"
+              ? `${validMonths}-month UTME CBT & Tammy AI subscription`
+              : paymentType === "pdf"
               ? "Past Questions PDF access"
               : paymentType === "cbt"
               ? "30-day live CBT access"
@@ -327,12 +385,12 @@ Deno.serve(async (req) => {
       // Clean up pending payment
       await supabase.from("pending_payments").delete().eq("reference", txRef);
       const errMsg = flwJson?.message || "Could not initialize Flutterwave payment.";
-      return new Response(errMsg, { status: 502, headers: CORS_HEADERS });
+      return new Response(errMsg, { status: 502, headers: corsHeaders });
     }
 
-    return Response.json({ checkoutUrl, reference: txRef }, { headers: CORS_HEADERS });
+    return Response.json({ checkoutUrl, reference: txRef }, { headers: corsHeaders });
   } catch (error: any) {
     console.error("Payment initialization exception:", error);
-    return new Response(error?.message || "Payment initialization failed.", { status: 500, headers: CORS_HEADERS });
+    return new Response(error?.message || "Payment initialization failed.", { status: 500, headers: corsHeaders });
   }
 });

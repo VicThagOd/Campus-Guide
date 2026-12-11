@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { AggregateCalculator } from "./AggregateCalculator";
+import { FaqList } from "./FaqList";
 import {
   RiFileList3Line,
   RiPrinterLine,
@@ -307,40 +308,7 @@ export function AspirantServices() {
               Frequently asked questions
             </h2>
           </div>
-          <div className="space-y-3">
-            {faqs.map((faq, index) => {
-              const open = openFaq === index;
-              return (
-                <div key={faq.question} className="overflow-hidden rounded-xl border bg-white" style={{ borderColor: BORDER }}>
-                  <button
-                    type="button"
-                    onClick={() => setOpenFaq(open ? null : index)}
-                    className="flex w-full items-center justify-between gap-4 px-5 py-4 text-left transition-colors duration-150 hover:bg-gray-50"
-                    aria-expanded={open}
-                  >
-                    <span className="text-sm font-semibold" style={{ color: INK }}>{faq.question}</span>
-                    <span className="shrink-0">
-                      <TbChevronDown
-                        size={18}
-                        color={PRIMARY}
-                        style={{ transform: open ? "rotate(180deg)" : "rotate(0deg)", transition: "transform 150ms" }}
-                      />
-                    </span>
-                  </button>
-                  <div
-                    className="grid transition-all duration-150"
-                    style={{ gridTemplateRows: open ? "1fr" : "0fr" }}
-                  >
-                    <div className="overflow-hidden">
-                      <p className="px-5 pb-4 text-sm leading-relaxed" style={{ color: MUTED }}>
-                        {faq.answer}
-                      </p>
-                    </div>
-                  </div>
-                </div>
-              );
-            })}
-          </div>
+          <FaqList items={faqs} defaultOpenIndex={0} />
         </section>
 
         <section
