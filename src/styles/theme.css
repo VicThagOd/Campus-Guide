@@ -184,3 +184,51 @@
     line-height: 1.5;
   }
 }
+
+/* Global Dark Mode surface overrides (solid high-contrast dark canvas) */
+html.dark body {
+  background-color: #0b1120;
+  color: #f3f4f6;
+}
+
+html.dark .bg-white,
+html.dark .bg-white\/95 {
+  background-color: #111827 !important;
+}
+
+html.dark .bg-\[\#F7F8FA\],
+html.dark .bg-gray-50,
+html.dark .bg-slate-50 {
+  background-color: #0b1120 !important;
+}
+
+html.dark .bg-\[\#EEF2FC\] {
+  background-color: #172554 !important;
+}
+
+html.dark .text-\[\#111827\],
+html.dark .text-gray-900,
+html.dark .text-gray-800 {
+  color: #f3f4f6 !important;
+}
+
+html.dark .text-\[\#6B7280\],
+html.dark .text-gray-600,
+html.dark .text-gray-500 {
+  color: #9ca3af !important;
+}
+
+html.dark .border-\[\#BFC3C6\],
+html.dark .border-gray-200,
+html.dark .border-gray-100,
+html.dark .border-\[\#D1D9F0\] {
+  border-color: #273247 !important;
+}
+
+html.dark input,
+html.dark textarea,
+html.dark select {
+  background-color: #0f172a;
+  color: #f3f4f6;
+  border-color: #334155;
+}

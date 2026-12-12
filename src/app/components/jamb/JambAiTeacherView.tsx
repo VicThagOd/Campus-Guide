@@ -972,47 +972,52 @@ export function JambAiTeacherView({
     </div>
   );
 
+  const isWelcomeState = messages.length <= 1 && messages[0]?.id === "msg-1" && !isTyping;
+  const quickSubjectPrompts = allowedSubjects.slice(0, 4).map((slug) => ({
+    slug,
+    label: SUBJECT_DISPLAY_NAMES[slug] || slug,
+  }));
+
   return (
-    <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4">
-      <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 h-[calc(100vh-140px)] min-h-[620px]">
-        {/* Desktop Syllabus & Questions Sidebar */}
-        <aside className="hidden lg:flex lg:col-span-4 bg-white rounded-xl border border-gray-200 flex-col h-full overflow-hidden">
-          <div className="p-4 border-b border-gray-200 flex items-center justify-between shrink-0">
-            <h3 className="text-sm font-bold text-[#111827]">Syllabus & Questions</h3>
-          </div>
-          {renderDashboardContent()}
-        </aside>
-
-        {/* Chat Canvas */}
-        <div className="lg:col-span-8 bg-white rounded-xl border border-gray-200 flex flex-col h-full overflow-hidden relative">
-          {/* Chat Header */}
-          <div className="px-4 sm:px-5 py-3 bg-white border-b border-gray-200 flex items-center justify-between shrink-0">
-            <div className="flex items-center gap-2.5">
-              {initialReviewQuestion && onReturnToReview ? (
-                <button
-                  type="button"
-                  onClick={onReturnToReview}
-                  className="min-h-[36px] px-3 py-1.5 rounded-lg bg-gray-100 hover:bg-gray-200 text-xs font-bold text-[#111827] flex items-center gap-1.5 cursor-pointer transition-colors duration-150"
-                >
-                  <svg className="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2.2}>
-                    <path strokeLinecap="round" strokeLinejoin="round" d="M15 19l-7-7 7-7" />
-                  </svg>
-                  <span>Back to Review</span>
-                </button>
-              ) : null}
-
-              <div className="w-8 h-8 rounded-lg bg-[#111827] text-white flex items-center justify-center shrink-0">
-                <svg className="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={1.9} strokeLinecap="round" strokeLinejoin="round">
-                  <rect x="4" y="6" width="16" height="11" rx="4.5" />
-                  <path d="M2.5 10.5v2M21.5 10.5v2" />
-                  <rect x="8.5" y="9.5" width="2" height="2" rx="0.5" fill="currentColor" stroke="none" />
-                  <rect x="13.5" y="9.5" width="2" height="2" rx="0.5" fill="currentColor" stroke="none" />
-                  <path d="M10 14h4" />
-                  <path d="M19.5 15l.7 1.8 1.8.7-1.8.7-.7 1.8-.7-1.8-1.8-.7 1.8-.7z" fill="currentColor" stroke="none" />
+    <div className="max-w-3xl mx-auto px-3 sm:px-6 py-4">
+      <div className="bg-white rounded-2xl border border-gray-200 flex flex-col h-[calc(100vh-140px)] min-h-[600px] overflow-hidden relative">
+        {/* Minimal Reference-Style Header */}
+        <div className="px-4 sm:px-5 py-3 bg-white border-b border-gray-100 flex items-center justify-between shrink-0">
+          <div className="flex items-center gap-2.5">
+            {initialReviewQuestion && onReturnToReview ? (
+              <button
+                type="button"
+                onClick={onReturnToReview}
+                className="min-h-[34px] px-3 py-1 rounded-lg bg-gray-100 hover:bg-gray-200 text-xs font-semibold text-[#111827] flex items-center gap-1.5 cursor-pointer transition-colors"
+              >
+                <svg className="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2.2}>
+                  <path strokeLinecap="round" strokeLinejoin="round" d="M15 19l-7-7 7-7" />
                 </svg>
-              </div>
-              <h2 className="text-sm font-bold text-[#111827]">Tammy</h2>
+                <span>Back to Review</span>
+              </button>
+            ) : null}
+
+            <div className="w-7 h-7 rounded-full bg-[#2F4EA2] flex items-center justify-center shrink-0">
+              <div className="w-3 h-3 rounded-full bg-white/90" />
             </div>
+            <h2 className="text-sm font-bold text-[#111827] tracking-tight">Tammy</h2>
+          </div>
+
+          <div className="flex items-center gap-1">
+            <button
+              type="button"
+              onClick={() => setShowDashboard(true)}
+              aria-label="Syllabus and Past Questions"
+              title="Syllabus & Past Questions"
+              className="w-9 h-9 rounded-lg text-gray-500 hover:text-[#111827] hover:bg-gray-100 flex items-center justify-center transition-colors cursor-pointer"
+            >
+              <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
+                <rect x="4" y="4" width="6" height="6" rx="1" />
+                <rect x="14" y="4" width="6" height="6" rx="1" />
+                <rect x="4" y="14" width="6" height="6" rx="1" />
+                <rect x="14" y="14" width="6" height="6" rx="1" />
+              </svg>
+            </button>
 
             <button
               type="button"
@@ -1023,43 +1028,77 @@ export function JambAiTeacherView({
                   {
                     id: "msg-1",
                     sender: "tammy",
-                    text: "Select a subject, topic, or past question from the panel, or ask any UTME question below.",
+                    text: "Select a subject, topic, or past question, or ask any UTME question below.",
                     timestamp: new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" }),
                   },
                 ]);
               }}
-              className="w-9 h-9 rounded-lg text-gray-600 hover:text-gray-900 hover:bg-gray-100 flex items-center justify-center transition-colors duration-150 cursor-pointer"
+              className="w-9 h-9 rounded-lg text-gray-500 hover:text-[#111827] hover:bg-gray-100 flex items-center justify-center transition-colors cursor-pointer"
             >
               <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
-                <path strokeLinecap="round" strokeLinejoin="round" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z" />
+                <path strokeLinecap="round" strokeLinejoin="round" d="M6 18L18 6M6 6l12 12" />
               </svg>
             </button>
           </div>
+        </div>
 
-          {/* Message Stream */}
-          <div className="flex-1 overflow-y-auto p-4 sm:p-6 space-y-5 bg-white">
-            {messages.map((msg) => {
-              const isUser = msg.sender === "user";
-              return (
-                <div key={msg.id} className={`flex flex-col ${isUser ? "items-end" : "items-start"}`}>
-                  <div className="flex items-start gap-3 max-w-[88%]">
-                    {!isUser && (
-                      <div className="w-7 h-7 rounded-lg bg-[#111827] text-white flex items-center justify-center shrink-0 mt-0.5">
-                        <svg className="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={1.9} strokeLinecap="round" strokeLinejoin="round">
-                          <rect x="4" y="6" width="16" height="11" rx="4.5" />
-                          <path d="M2.5 10.5v2M21.5 10.5v2" />
-                          <rect x="8.5" y="9.5" width="2" height="2" rx="0.5" fill="currentColor" stroke="none" />
-                          <rect x="13.5" y="9.5" width="2" height="2" rx="0.5" fill="currentColor" stroke="none" />
-                          <path d="M10 14h4" />
-                          <path d="M19.5 15l.7 1.8 1.8.7-1.8.7-.7 1.8-.7-1.8-1.8-.7 1.8-.7z" fill="currentColor" stroke="none" />
-                        </svg>
-                      </div>
-                    )}
+        {/* Message Stream or Centered Reference Welcome */}
+        <div className="flex-1 overflow-y-auto px-4 sm:px-6 py-5 bg-white">
+          {isWelcomeState ? (
+            <div className="h-full flex flex-col items-center justify-center text-center max-w-md mx-auto space-y-5">
+              <div className="w-14 h-14 rounded-full bg-[#2F4EA2] flex items-center justify-center ring-8 ring-[#EEF2FC]">
+                <div className="w-6 h-6 rounded-full bg-white/95" />
+              </div>
+
+              <div className="space-y-1.5">
+                <p className="text-sm font-medium text-gray-500">
+                  Hi {studentFirstName},
+                </p>
+                <h3 className="text-xl font-bold text-[#111827] tracking-tight">
+                  Welcome back! How can I help?
+                </h3>
+                <p className="text-xs text-gray-500 leading-relaxed">
+                  Pick a subject below, upload a question photo, or ask any UTME question.
+                </p>
+              </div>
+
+              <div className="flex flex-wrap items-center justify-center gap-2 pt-1">
+                {quickSubjectPrompts.map((item) => (
+                  <button
+                    key={item.slug}
+                    type="button"
+                    onClick={() => {
+                      setSelectedSubjectSlug(item.slug);
+                      setShowDashboard(true);
+                    }}
+                    className="px-3.5 py-2 rounded-xl border border-gray-200 bg-white hover:border-[#2F4EA2] hover:bg-[#F7F8FA] text-xs font-semibold text-[#111827] transition-colors cursor-pointer"
+                  >
+                    {item.label}
+                  </button>
+                ))}
+                <button
+                  type="button"
+                  onClick={() => {
+                    setDashboardTab("questions");
+                    setShowDashboard(true);
+                  }}
+                  className="px-3.5 py-2 rounded-xl border border-gray-200 bg-white hover:border-[#2F4EA2] hover:bg-[#F7F8FA] text-xs font-semibold text-[#2F4EA2] transition-colors cursor-pointer"
+                >
+                  Past Questions
+                </button>
+              </div>
+            </div>
+          ) : (
+            <div className="space-y-4">
+              {messages.map((msg) => {
+                const isUser = msg.sender === "user";
+                return (
+                  <div key={msg.id} className={`flex flex-col ${isUser ? "items-end" : "items-start"}`}>
                     <div
-                      className={`text-xs sm:text-sm leading-relaxed ${
+                      className={`max-w-[88%] sm:max-w-[82%] text-xs sm:text-sm leading-relaxed rounded-2xl px-4 py-3 ${
                         isUser
-                          ? "px-4 py-3 rounded-xl bg-[#2F4EA2] text-white"
-                          : "pt-0.5 text-gray-800"
+                          ? "bg-[#F3F4F6] text-[#111827]"
+                          : "bg-white border border-gray-200 text-[#111827]"
                       }`}
                     >
                       {msg.topicTag && (
@@ -1071,92 +1110,59 @@ export function JambAiTeacherView({
                         <img
                           src={msg.imagePreview}
                           alt="Uploaded question"
-                          className="max-h-56 w-auto rounded-lg mb-2 object-contain border border-white/20"
+                          className="max-h-56 w-auto rounded-lg mb-2 object-contain border border-gray-200"
                         />
                       )}
-                      {renderTammyMessage(msg.text, isUser)}
+                      {renderTammyMessage(msg.text, false)}
                     </div>
                   </div>
-                </div>
-              );
-            })}
+                );
+              })}
 
-            {isTyping && (
-              <div className="flex items-start gap-3">
-                <div className="w-7 h-7 rounded-lg bg-[#111827] text-white flex items-center justify-center shrink-0">
-                  <svg className="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={1.9} strokeLinecap="round" strokeLinejoin="round">
-                    <rect x="4" y="6" width="16" height="11" rx="4.5" />
-                    <path d="M2.5 10.5v2M21.5 10.5v2" />
-                    <rect x="8.5" y="9.5" width="2" height="2" rx="0.5" fill="currentColor" stroke="none" />
-                    <rect x="13.5" y="9.5" width="2" height="2" rx="0.5" fill="currentColor" stroke="none" />
-                    <path d="M10 14h4" />
-                    <path d="M19.5 15l.7 1.8 1.8.7-1.8.7-.7 1.8-.7-1.8-1.8-.7 1.8-.7z" fill="currentColor" stroke="none" />
-                  </svg>
+              {isTyping && (
+                <div className="flex items-start">
+                  <div className="px-4 py-3 rounded-2xl border border-gray-200 bg-white flex items-center gap-1.5">
+                    <span className="w-1.5 h-1.5 rounded-full bg-gray-400 animate-bounce" />
+                    <span className="w-1.5 h-1.5 rounded-full bg-gray-400 animate-bounce" style={{ animationDelay: "120ms" }} />
+                    <span className="w-1.5 h-1.5 rounded-full bg-gray-400 animate-bounce" style={{ animationDelay: "240ms" }} />
+                  </div>
                 </div>
-                <div className="flex-1 max-w-md space-y-2 pt-1 animate-pulse">
-                  <div className="h-3 bg-gray-200 rounded w-3/4" />
-                  <div className="h-3 bg-gray-200 rounded w-1/2" />
-                </div>
-              </div>
-            )}
+              )}
 
-            <div ref={messagesEndRef} />
-          </div>
+              <div ref={messagesEndRef} />
+            </div>
+          )}
+        </div>
 
-          {/* Input Composer */}
-          <div className="p-3 sm:p-4 bg-white border-t border-gray-200 shrink-0">
-            {pendingImage && (
-              <div className="mb-2 flex items-center gap-2.5 px-2.5 py-1.5 rounded-lg bg-[#F8FAFC] border border-gray-200 w-fit">
-                <img
-                  src={pendingImage.previewUrl}
-                  alt="Selected preview"
-                  className="w-10 h-10 rounded object-cover border border-gray-200"
-                />
-                <span className="text-xs text-gray-600 font-medium">Image attached</span>
-                <button
-                  type="button"
-                  onClick={() => setPendingImage(null)}
-                  aria-label="Remove image"
-                  className="p-1 rounded-md hover:bg-gray-200 text-gray-500 hover:text-gray-800 cursor-pointer"
-                >
-                  <PiXBold className="w-3.5 h-3.5" />
-                </button>
-              </div>
-            )}
-            <input
-              ref={fileInputRef}
-              type="file"
-              accept="image/*"
-              onChange={handleImageSelect}
-              className="hidden"
-            />
-            <div className="flex items-center gap-2 rounded-xl border border-gray-300 bg-gray-50 p-1.5 focus-within:border-[#2F4EA2] focus-within:bg-white transition-colors duration-150">
+        {/* Clean Reference-Style Bottom Composer */}
+        <div className="p-3 sm:p-4 bg-white border-t border-gray-100 shrink-0">
+          {pendingImage && (
+            <div className="mb-2 flex items-center gap-2.5 px-2.5 py-1.5 rounded-lg bg-[#F8FAFC] border border-gray-200 w-fit">
+              <img
+                src={pendingImage.previewUrl}
+                alt="Selected preview"
+                className="w-10 h-10 rounded object-cover border border-gray-200"
+              />
+              <span className="text-xs text-gray-600 font-medium">Image attached</span>
               <button
                 type="button"
-                onClick={() => setShowDashboard(true)}
-                aria-label="Open Syllabus & Questions"
-                title="Syllabus & Questions"
-                className="lg:hidden w-10 h-10 rounded-lg bg-white hover:bg-[#EEF2FC] text-[#2F4EA2] border border-gray-200 flex items-center justify-center transition-colors duration-150 cursor-pointer shrink-0"
+                onClick={() => setPendingImage(null)}
+                aria-label="Remove image"
+                className="p-1 rounded-md hover:bg-gray-200 text-gray-500 hover:text-gray-800 cursor-pointer"
               >
-                <svg className="w-4 h-4 text-[#2F4EA2]" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2.2}>
-                  <rect x="3" y="3" width="7" height="7" rx="1.5" />
-                  <rect x="14" y="3" width="7" height="7" rx="1.5" />
-                  <rect x="3" y="14" width="7" height="7" rx="1.5" />
-                  <rect x="14" y="14" width="7" height="7" rx="1.5" />
-                </svg>
+                <PiXBold className="w-3.5 h-3.5" />
               </button>
-
-              <button
-                type="button"
-                onClick={() => fileInputRef.current?.click()}
-                disabled={isTyping}
-                aria-label="Upload question image"
-                title="Upload question image"
-                className="w-10 h-10 rounded-lg bg-white hover:bg-[#EEF2FC] disabled:opacity-40 text-gray-600 hover:text-[#2F4EA2] border border-gray-200 flex items-center justify-center transition-colors duration-150 cursor-pointer shrink-0"
-              >
-                <PiImageBold className="w-4 h-4" />
-              </button>
-
+            </div>
+          )}
+          <input
+            ref={fileInputRef}
+            type="file"
+            accept="image/*"
+            onChange={handleImageSelect}
+            className="hidden"
+          />
+          <div className="rounded-2xl border border-gray-200 bg-white focus-within:border-[#2F4EA2] transition-colors">
+            <div className="flex items-center gap-2 px-3 py-2">
               <input
                 type="text"
                 value={inputQuery}
@@ -1167,43 +1173,67 @@ export function JambAiTeacherView({
                     handleSendCustomText();
                   }
                 }}
-                placeholder={pendingImage ? "Add a note about this image (optional)..." : "Ask Tammy..."}
-                className="flex-1 text-xs sm:text-sm text-[#111827] bg-transparent focus:outline-none px-2.5 py-1.5"
+                placeholder={pendingImage ? "Add a note about this image..." : "How can I help?"}
+                className="flex-1 text-xs sm:text-sm text-[#111827] bg-transparent focus:outline-none py-1.5"
               />
               <button
                 type="button"
                 onClick={handleSendCustomText}
                 disabled={(!inputQuery.trim() && !pendingImage) || isTyping}
                 aria-label="Send message"
-                className="w-10 h-10 rounded-lg bg-[#2F4EA2] hover:bg-blue-800 disabled:opacity-40 text-white flex items-center justify-center shrink-0 transition-colors duration-150 cursor-pointer"
+                className="w-9 h-9 rounded-xl bg-[#2F4EA2] hover:bg-blue-800 disabled:opacity-35 text-white flex items-center justify-center shrink-0 transition-colors cursor-pointer"
               >
                 <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2.2}>
                   <path strokeLinecap="round" strokeLinejoin="round" d="M5 10l7-7m0 0l7 7m-7-7v18" />
                 </svg>
               </button>
             </div>
-          </div>
-
-          {/* Mobile Drawer */}
-          {showDashboard && (
-            <div className="lg:hidden absolute inset-0 bg-black/40 z-50 flex flex-col justify-end">
-              <div className="bg-white rounded-t-xl max-h-[85%] flex flex-col border-t border-gray-200">
-                <div className="p-4 border-b border-gray-200 flex items-center justify-between shrink-0">
-                  <h3 className="text-sm font-bold text-[#111827]">Syllabus & Questions</h3>
-                  <button
-                    type="button"
-                    onClick={() => setShowDashboard(false)}
-                    aria-label="Close panel"
-                    className="min-w-[36px] min-h-[36px] rounded-lg bg-gray-100 hover:bg-gray-200 text-gray-800 flex items-center justify-center text-sm font-bold cursor-pointer"
-                  >
-                    ✕
-                  </button>
-                </div>
-                {renderDashboardContent()}
-              </div>
+            <div className="px-3 py-2 border-t border-gray-100 flex items-center justify-between text-xs text-gray-500">
+              <button
+                type="button"
+                onClick={() => setShowDashboard(true)}
+                className="inline-flex items-center gap-1.5 font-medium hover:text-[#111827] transition-colors cursor-pointer"
+              >
+                <svg className="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
+                  <rect x="4" y="4" width="6" height="6" rx="1" />
+                  <rect x="14" y="4" width="6" height="6" rx="1" />
+                  <rect x="4" y="14" width="6" height="6" rx="1" />
+                  <rect x="14" y="14" width="6" height="6" rx="1" />
+                </svg>
+                <span>Topics & Past Questions</span>
+              </button>
+              <button
+                type="button"
+                onClick={() => fileInputRef.current?.click()}
+                disabled={isTyping}
+                className="inline-flex items-center gap-1.5 font-medium hover:text-[#111827] disabled:opacity-40 transition-colors cursor-pointer"
+              >
+                <PiImageBold className="w-3.5 h-3.5" />
+                <span>Attach</span>
+              </button>
             </div>
-          )}
+          </div>
         </div>
+
+        {/* Syllabus & Past Questions Drawer (Desktop + Mobile) */}
+        {showDashboard && (
+          <div className="absolute inset-0 bg-black/40 z-50 flex flex-col justify-end sm:items-end sm:justify-stretch">
+            <div className="bg-white rounded-t-2xl sm:rounded-none sm:rounded-l-2xl w-full sm:max-w-sm max-h-[85%] sm:max-h-full sm:h-full flex flex-col border-t sm:border-t-0 sm:border-l border-gray-200">
+              <div className="p-4 border-b border-gray-200 flex items-center justify-between shrink-0">
+                <h3 className="text-sm font-bold text-[#111827]">Syllabus & Questions</h3>
+                <button
+                  type="button"
+                  onClick={() => setShowDashboard(false)}
+                  aria-label="Close panel"
+                  className="min-w-[34px] min-h-[34px] rounded-lg bg-gray-100 hover:bg-gray-200 text-gray-800 flex items-center justify-center text-sm font-bold cursor-pointer"
+                >
+                  ✕
+                </button>
+              </div>
+              {renderDashboardContent()}
+            </div>
+          </div>
+        )}
       </div>
     </div>
   );

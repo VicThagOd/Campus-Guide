@@ -204,6 +204,41 @@ export function JambLobby() {
   const [hasJambAccess, setHasJambAccess] = useState(false);
   const [accessLoaded, setAccessLoaded] = useState(false);
   const [showPaywallModal, setShowPaywallModal] = useState(false);
+  const [showTourModal, setShowTourModal] = useState(false);
+  const [tourStep, setTourStep] = useState(0);
+
+  const TOUR_STEPS = [
+    {
+      title: "Full CBT Simulation",
+      body: "Take timed 180-question UTME mocks across your 4 registered subjects with instant scoring and review.",
+    },
+    {
+      title: "Custom Exam, Past Papers & Novels",
+      body: "Drill specific topics, practice authentic past papers by year, or study prescribed UTME novels.",
+    },
+    {
+      title: "Analytics & Tammy AI",
+      body: "Track your syllabus accuracy radar in Analytics, and ask Tammy for step-by-step explanations or photo help.",
+    },
+    {
+      title: "Profile, Subscription & Referrals",
+      body: "Switch your subject combination once, unlock your plan or redeem a code, and refer 5 paying friends for a free month.",
+    },
+  ];
+
+  useEffect(() => {
+    if (view === "lobby" && localStorage.getItem("cg_jamb_tour_done") !== "true") {
+      setTourStep(0);
+      setShowTourModal(true);
+    }
+  }, [view]);
+
+  const finishTour = () => {
+    try {
+      localStorage.setItem("cg_jamb_tour_done", "true");
+    } catch {}
+    setShowTourModal(false);
+  };
 
   useEffect(() => {
     let active = true;
@@ -506,10 +541,22 @@ export function JambLobby() {
           </button>
         </div>
 
-        {/* Clean Title + Back to Dashboard */}
-        <div className="flex items-center justify-between gap-4">
+        {/* Clean Title + Tour + Back to Dashboard */}
+        <div className="flex items-center justify-between gap-3">
           <h2 className="text-2xl lg:text-3xl font-extrabold text-[#111827] tracking-tight">Lobby</h2>
-          <BackButton to="/dashboard" label="Back to Dashboard" />
+          <div className="flex items-center gap-2">
+            <button
+              type="button"
+              onClick={() => {
+                setTourStep(0);
+                setShowTourModal(true);
+              }}
+              className="rounded-lg border border-[#BFC3C6] bg-white px-3 py-1.5 text-xs sm:text-sm font-semibold text-[#111827] hover:border-[#2F4EA2] transition-colors cursor-pointer"
+            >
+              App Tour
+            </button>
+            <BackButton to="/dashboard" label="Back to Dashboard" />
+          </div>
         </div>
 
         {/* Desktop Responsive Grid: 8 Columns Left, 4 Columns Right */}
@@ -949,6 +996,69 @@ export function JambLobby() {
             >
               Unlock Access
             </AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
+
+      {/* JAMB App Onboarding Tutorial */}
+      <AlertDialog open={showTourModal} onOpenChange={(open) => { if (!open) finishTour(); }}>
+        <AlertDialogContent className="bg-white border border-gray-200 max-w-md">
+          <AlertDialogHeader>
+            <div className="flex items-center justify-between mb-1">
+              <span className="text-[11px] font-bold text-[#2F4EA2] tabular-nums">
+                Step {tourStep + 1} of {TOUR_STEPS.length}
+              </span>
+              <button
+                type="button"
+                onClick={finishTour}
+                className="text-xs font-semibold text-gray-500 hover:text-gray-800 cursor-pointer"
+              >
+                Skip
+              </button>
+            </div>
+            <AlertDialogTitle className="text-base font-bold text-[#111827]">
+              {TOUR_STEPS[tourStep].title}
+            </AlertDialogTitle>
+            <AlertDialogDescription className="text-xs text-gray-600 pt-1 leading-relaxed">
+              {TOUR_STEPS[tourStep].body}
+            </AlertDialogDescription>
+          </AlertDialogHeader>
+          <div className="flex items-center gap-1.5 py-1">
+            {TOUR_STEPS.map((_, idx) => (
+              <span
+                key={idx}
+                className={`h-1.5 rounded-full transition-all ${
+                  idx === tourStep ? "w-6 bg-[#2F4EA2]" : "w-1.5 bg-gray-200"
+                }`}
+              />
+            ))}
+          </div>
+          <AlertDialogFooter className="flex-row justify-between sm:justify-between gap-2">
+            <button
+              type="button"
+              disabled={tourStep === 0}
+              onClick={() => setTourStep((s) => Math.max(0, s - 1))}
+              className="px-3.5 py-2 rounded-lg border border-gray-300 text-xs font-semibold text-gray-700 disabled:opacity-40 cursor-pointer"
+            >
+              Back
+            </button>
+            {tourStep < TOUR_STEPS.length - 1 ? (
+              <button
+                type="button"
+                onClick={() => setTourStep((s) => Math.min(TOUR_STEPS.length - 1, s + 1))}
+                className="px-4 py-2 rounded-lg bg-[#2F4EA2] hover:bg-blue-800 text-xs font-semibold text-white cursor-pointer"
+              >
+                Next
+              </button>
+            ) : (
+              <button
+                type="button"
+                onClick={finishTour}
+                className="px-4 py-2 rounded-lg bg-[#2F4EA2] hover:bg-blue-800 text-xs font-semibold text-white cursor-pointer"
+              >
+                Got it
+              </button>
+            )}
           </AlertDialogFooter>
         </AlertDialogContent>
       </AlertDialog>

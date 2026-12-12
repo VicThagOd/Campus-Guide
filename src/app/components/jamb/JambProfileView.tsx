@@ -12,6 +12,7 @@ import { supabase } from "../../lib/supabaseClient";
 import { fetchUserAccess, isCbtAccessExpired, UserAccess } from "../../lib/userAccess";
 import { initializeFlutterwavePayment } from "../../lib/flutterwavePayment";
 import { getFirstName } from "../../../lib/userDisplay";
+import { applyTheme, getStoredTheme, ThemeMode } from "../../../lib/theme";
 import { ReferralCard } from "../ReferralCard";
 
 interface JambProfileViewProps {
@@ -74,6 +75,7 @@ export function JambProfileView({
   const [reducedMotion, setReducedMotion] = useState<boolean>(() => {
     return localStorage.getItem("cg_cbt_reduced_motion") === "true";
   });
+  const [themeMode, setThemeMode] = useState<ThemeMode>(() => getStoredTheme());
 
   // Exam Preferences
   const [autoAdvance, setAutoAdvance] = useState<boolean>(() => {
@@ -548,6 +550,35 @@ export function JambProfileView({
           {/* Appearance & Accessibility */}
           <div className="p-5 rounded-xl bg-white border border-gray-200 space-y-4">
             <h4 className="text-sm font-bold text-[#111827]">Appearance & Accessibility</h4>
+
+            <div className="space-y-2">
+              <span className="text-xs font-bold text-gray-900 block">Theme</span>
+              <div className="grid grid-cols-3 gap-2">
+                {(
+                  [
+                    { id: "system", label: "Device" },
+                    { id: "light", label: "Light" },
+                    { id: "dark", label: "Dark" },
+                  ] as const
+                ).map((opt) => (
+                  <button
+                    key={opt.id}
+                    type="button"
+                    onClick={() => {
+                      setThemeMode(opt.id);
+                      applyTheme(opt.id);
+                    }}
+                    className={`py-2 rounded-lg text-xs font-bold border transition-colors cursor-pointer ${
+                      themeMode === opt.id
+                        ? "bg-[#2F4EA2] text-white border-[#2F4EA2]"
+                        : "bg-white text-gray-700 border-gray-200 hover:border-[#2F4EA2]"
+                    }`}
+                  >
+                    {opt.label}
+                  </button>
+                ))}
+              </div>
+            </div>
 
             <div className="space-y-2.5">
               <span className="text-xs font-bold text-gray-900 block">Exam Reading Text Size</span>

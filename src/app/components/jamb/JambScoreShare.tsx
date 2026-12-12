@@ -12,8 +12,8 @@ import {
 } from "react-icons/pi";
 import { useAuth } from "../../../context/AuthContext";
 
-// Replace with your Campus Guide WhatsApp Group invite link when ready
-export const CAMPUS_GUIDE_WHATSAPP_GROUP_URL = "";
+// Campus Guide JAMB Community WhatsApp Group invite link
+export const CAMPUS_GUIDE_WHATSAPP_GROUP_URL = "https://chat.whatsapp.com/CWhOMZCwTzu2ruLhCI20tn";
 
 interface ShareSubjectItem {
   name: string;
@@ -87,56 +87,16 @@ export function JambScoreShare() {
     return `${window.location.origin}/`;
   }, []);
 
-  const handleNativeShare = async () => {
-    const message = `I scored ${shareData.score} / ${shareData.maxScore} today on my Campus Guide mock exam (${shareData.course})!`;
-    if (navigator.share) {
-      try {
-        await navigator.share({
-          title: "Campus Guide UTME Mock Score",
-          text: message,
-          url: shareUrl,
-        });
-        return;
-      } catch {
-        // fallback to WhatsApp
-      }
-    }
-    handleOpenWhatsApp();
-  };
-
-  const handleOpenWhatsApp = () => {
-    const message = `I scored ${shareData.score} / ${shareData.maxScore} today on my Campus Guide mock exam (${shareData.course})!\n${shareUrl}`;
-    if (CAMPUS_GUIDE_WHATSAPP_GROUP_URL) {
-      window.open(CAMPUS_GUIDE_WHATSAPP_GROUP_URL, "_blank", "noopener,noreferrer");
-    } else {
-      window.open(
-        `https://wa.me/?text=${encodeURIComponent(message)}`,
-        "_blank",
-        "noopener,noreferrer"
-      );
-    }
-  };
-
-  const handleCopyLink = async () => {
-    try {
-      await navigator.clipboard.writeText(shareUrl);
-      setCopied(true);
-      setTimeout(() => setCopied(false), 2000);
-    } catch {}
-  };
-
-  const handleDownloadGraphic = () => {
+  const buildScoreCardCanvas = (): HTMLCanvasElement | null => {
     const canvas = document.createElement("canvas");
     canvas.width = 1080;
     canvas.height = 1080;
     const ctx = canvas.getContext("2d");
-    if (!ctx) return;
+    if (!ctx) return null;
 
-    // Solid high-contrast Campus Guide navy canvas
     ctx.fillStyle = "#1E3576";
     ctx.fillRect(0, 0, 1080, 1080);
 
-    // Subtle crisp inner card
     ctx.fillStyle = "#FFFFFF";
     ctx.beginPath();
     ctx.roundRect(72, 72, 936, 936, 36);
@@ -148,42 +108,131 @@ export function JambScoreShare() {
 
     ctx.fillStyle = "#111827";
     ctx.font = "800 54px system-ui, -apple-system, sans-serif";
-    ctx.fillText(`I scored ${shareData.score} / ${shareData.maxScore}`, 136, 300);
+    ctx.fillText(`I scored ${shareData.score} / ${shareData.maxScore}`, 136, 280);
 
     ctx.fillStyle = "#374151";
-    ctx.font = "600 38px system-ui, -apple-system, sans-serif";
-    ctx.fillText("today on my mock exam", 136, 362);
+    ctx.font = "600 36px system-ui, -apple-system, sans-serif";
+    ctx.fillText("on my Campus Guide UTME mock", 136, 338);
 
-    // Score highlight box
     ctx.fillStyle = "#EEF2FC";
     ctx.beginPath();
-    ctx.roundRect(136, 430, 808, 220, 24);
+    ctx.roundRect(136, 390, 808, 210, 24);
     ctx.fill();
 
     ctx.fillStyle = "#2F4EA2";
-    ctx.font = "800 118px system-ui, -apple-system, sans-serif";
-    ctx.fillText(`${shareData.score}`, 184, 572);
+    ctx.font = "800 112px system-ui, -apple-system, sans-serif";
+    ctx.fillText(`${shareData.score}`, 184, 526);
 
     ctx.fillStyle = "#4B5563";
-    ctx.font = "700 34px system-ui, -apple-system, sans-serif";
-    ctx.fillText(`OVER ${shareData.maxScore}`, 188, 616);
+    ctx.font = "700 32px system-ui, -apple-system, sans-serif";
+    ctx.fillText(`OVER ${shareData.maxScore}`, 188, 570);
 
     ctx.fillStyle = "#16A34A";
-    ctx.font = "700 42px system-ui, -apple-system, sans-serif";
-    ctx.fillText(`${shareData.accuracy}% Accuracy`, 560, 560);
+    ctx.font = "700 40px system-ui, -apple-system, sans-serif";
+    ctx.fillText(`${shareData.accuracy}% Accuracy`, 560, 514);
+
+    if (shareData.subjects.length > 0) {
+      shareData.subjects.slice(0, 4).forEach((sub, idx) => {
+        const col = idx % 2;
+        const row = Math.floor(idx / 2);
+        const x = 136 + col * 412;
+        const y = 640 + row * 72;
+        ctx.fillStyle = "#F7F8FA";
+        ctx.beginPath();
+        ctx.roundRect(x, y, 396, 56, 12);
+        ctx.fill();
+        ctx.fillStyle = "#111827";
+        ctx.font = "600 24px system-ui, -apple-system, sans-serif";
+        ctx.fillText(sub.name.slice(0, 18), x + 20, y + 36);
+        ctx.fillStyle = "#2F4EA2";
+        ctx.font = "800 24px system-ui, -apple-system, sans-serif";
+        ctx.fillText(`${sub.score}`, x + 325, y + 36);
+      });
+    }
 
     ctx.fillStyle = "#111827";
-    ctx.font = "700 32px system-ui, -apple-system, sans-serif";
-    ctx.fillText(shareData.candidateName, 136, 748);
+    ctx.font = "700 30px system-ui, -apple-system, sans-serif";
+    ctx.fillText(shareData.candidateName, 136, 845);
 
     ctx.fillStyle = "#6B7280";
-    ctx.font = "600 28px system-ui, -apple-system, sans-serif";
-    ctx.fillText(shareData.course, 136, 796);
+    ctx.font = "600 26px system-ui, -apple-system, sans-serif";
+    ctx.fillText(shareData.course, 136, 888);
 
     ctx.fillStyle = "#2F4EA2";
-    ctx.font = "700 26px system-ui, -apple-system, sans-serif";
-    ctx.fillText(new Date().toLocaleDateString("en-NG", { day: "numeric", month: "long", year: "numeric" }), 136, 920);
+    ctx.font = "700 24px system-ui, -apple-system, sans-serif";
+    ctx.fillText(
+      `campusguide.ng · ${new Date().toLocaleDateString("en-NG", { day: "numeric", month: "short", year: "numeric" })}`,
+      136,
+      952
+    );
 
+    return canvas;
+  };
+
+  const renderScoreCardFile = async (): Promise<File | null> => {
+    const canvas = buildScoreCardCanvas();
+    if (!canvas) return null;
+    return new Promise((resolve) => {
+      canvas.toBlob((blob) => {
+        if (!blob) return resolve(null);
+        resolve(new File([blob], `campus-guide-score-${shareData.score}.png`, { type: "image/png" }));
+      }, "image/png");
+    });
+  };
+
+  const handleNativeShare = async () => {
+    const message = `I scored ${shareData.score} / ${shareData.maxScore} (${shareData.accuracy}% accuracy) on my Campus Guide JAMB mock (${shareData.course})!`;
+    const file = await renderScoreCardFile();
+    if (file && navigator.share && (!navigator.canShare || navigator.canShare({ files: [file] }))) {
+      try {
+        await navigator.share({
+          files: [file],
+          title: "Campus Guide UTME Mock Score",
+          text: message,
+        });
+        return;
+      } catch {
+        // user cancelled or browser fell back
+      }
+    }
+    handleDownloadGraphic();
+    handleOpenWhatsApp();
+  };
+
+  const handleOpenWhatsApp = async () => {
+    const message = `I scored ${shareData.score} / ${shareData.maxScore} (${shareData.accuracy}% accuracy) on my Campus Guide JAMB mock (${shareData.course})!`;
+    const file = await renderScoreCardFile();
+    if (file && navigator.share && navigator.canShare && navigator.canShare({ files: [file] })) {
+      try {
+        await navigator.share({
+          files: [file],
+          title: "Campus Guide UTME Mock Score",
+          text: message,
+        });
+        return;
+      } catch {
+        // fall through to download + WhatsApp group
+      }
+    }
+    handleDownloadGraphic();
+    window.open(
+      CAMPUS_GUIDE_WHATSAPP_GROUP_URL || `https://wa.me/?text=${encodeURIComponent(`${message}\n${shareUrl}`)}`,
+      "_blank",
+      "noopener,noreferrer"
+    );
+  };
+
+  const handleCopyLink = async () => {
+    try {
+      await navigator.clipboard.writeText(shareUrl);
+      setCopied(true);
+      setTimeout(() => setCopied(false), 2000);
+    } catch {}
+  };
+
+  const handleDownloadGraphic = () => {
+    const canvas = buildScoreCardCanvas();
+    if (!canvas) return;
     const link = document.createElement("a");
     link.download = `campus-guide-score-${shareData.score}.png`;
     link.href = canvas.toDataURL("image/png");
