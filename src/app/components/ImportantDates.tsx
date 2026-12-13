@@ -14,15 +14,15 @@ interface DateRow {
 }
 
 const PRIMARY = "#2F4EA2";
-const INK = "#111827";
-const MUTED = "#6B7280";
-const BORDER = "#BFC3C6";
+const INK = "var(--cg-ink)";
+const MUTED = "var(--cg-muted)";
+const BORDER = "var(--cg-border)";
 const SECTION_BG = "#F7F8FA";
 
 function categoryStyle(category: string | null) {
   switch (category) {
     case "jamb":
-      return { backgroundColor: "#EEF2FC", color: PRIMARY };
+      return { backgroundColor: "var(--cg-accent-soft)", color: PRIMARY };
     case "post-utme":
       return { backgroundColor: "#FEF6E4", color: "#B7791F" };
     case "admission":
@@ -33,7 +33,7 @@ function categoryStyle(category: string | null) {
     case "registration":
       return { backgroundColor: "#EDE9FE", color: "#6D28D9" };
     default:
-      return { backgroundColor: "#F3F4F6", color: MUTED };
+      return { backgroundColor: "var(--cg-surface-2)", color: MUTED };
   }
 }
 
@@ -91,7 +91,7 @@ export function ImportantDates() {
               {row.title}
             </h3>
             {dimmed && (
-              <span className="rounded-full px-2 py-0.5 text-[10px] font-semibold" style={{ backgroundColor: "#F3F4F6", color: MUTED }}>
+              <span className="rounded-full px-2 py-0.5 text-[10px] font-semibold" style={{ backgroundColor: "var(--cg-surface-2)", color: MUTED }}>
                 Past
               </span>
             )}
@@ -137,7 +137,7 @@ export function ImportantDates() {
           </div>
         ) : dates.length === 0 ? (
           <div className="mx-auto max-w-md py-16 text-center">
-            <div className="mx-auto mb-5 flex h-14 w-14 items-center justify-center rounded-xl" style={{ backgroundColor: "#EEF2FC" }}>
+            <div className="mx-auto mb-5 flex h-14 w-14 items-center justify-center rounded-xl" style={{ backgroundColor: "var(--cg-accent-soft)" }}>
               <Calendar03Icon size={28} color={PRIMARY} />
             </div>
             <h2 className="text-xl font-bold tracking-tight" style={{ color: INK }}>

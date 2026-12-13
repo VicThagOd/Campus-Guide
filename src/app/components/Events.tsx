@@ -54,9 +54,9 @@ interface TicketRow {
 }
 
 const PRIMARY = "#2F4EA2";
-const INK = "#111827";
-const MUTED = "#6B7280";
-const BORDER = "#BFC3C6";
+const INK = "var(--cg-ink)";
+const MUTED = "var(--cg-muted)";
+const BORDER = "var(--cg-border)";
 const SECTION_BG = "#F7F8FA";
 
 function formatEventDate(value: string | null): string {
@@ -351,12 +351,12 @@ export function Events() {
         {events === null ? (
           <div className="space-y-6">
             {[1, 2, 3].map((i) => (
-              <div key={i} className="h-40 rounded-xl border" style={{ borderColor: BORDER, backgroundColor: "#ECEEF1" }} />
+              <div key={i} className="h-40 rounded-xl border" style={{ borderColor: BORDER, backgroundColor: "var(--cg-surface-2)" }} />
             ))}
           </div>
         ) : events.length === 0 ? (
           <div className="rounded-2xl border bg-white px-6 py-20 text-center" style={{ borderColor: BORDER }}>
-            <span className="mx-auto mb-5 flex h-16 w-16 items-center justify-center rounded-full" style={{ backgroundColor: "#EEF2FC" }}>
+            <span className="mx-auto mb-5 flex h-16 w-16 items-center justify-center rounded-full" style={{ backgroundColor: "var(--cg-accent-soft)" }}>
               <Calendar03Icon size={32} color={PRIMARY} />
             </span>
             <h2 className="text-xl font-bold tracking-tight" style={{ color: INK }}>
@@ -447,7 +447,7 @@ export function Events() {
                     </div>
 
                     {/* Ticket section */}
-                    <div className="mt-6 border-t pt-5" style={{ borderColor: "#F3F4F6" }}>
+                    <div className="mt-6 border-t pt-5" style={{ borderColor: "var(--cg-border-subtle)" }}>
                       {event.is_paid ? (
                         hasBought ? (
                           <div className="space-y-4">
@@ -477,7 +477,7 @@ export function Events() {
                                   <div
                                     key={receiptKey}
                                     className="rounded-xl border bg-slate-50/50 p-4 transition-all hover:bg-slate-50"
-                                    style={{ borderColor: "#D1D9F0" }}
+                                    style={{ borderColor: "var(--cg-border)" }}
                                   >
                                     <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
                                       <div>
@@ -509,7 +509,7 @@ export function Events() {
                                         <div
                                           key={t.id}
                                           className="flex items-center gap-2 rounded-lg bg-white border px-2.5 py-1.5 text-xs"
-                                          style={{ borderColor: "#E5E7EB" }}
+                                          style={{ borderColor: "var(--cg-border-subtle)" }}
                                         >
                                           <span className="font-mono font-bold text-gray-800">{t.ticket_code}</span>
                                           <span className="text-[10px] text-gray-500">({t.tier_name || "Regular"})</span>
@@ -572,9 +572,9 @@ export function Events() {
 
       {/* Host event banner */}
       <div className="mx-auto max-w-5xl px-4 pb-16">
-        <div className="flex flex-col items-center justify-between gap-4 rounded-2xl border p-6 md:flex-row" style={{ borderColor: "#D1D9F0", backgroundColor: "#EEF2FC" }}>
+        <div className="flex flex-col items-center justify-between gap-4 rounded-2xl border p-6 md:flex-row" style={{ borderColor: "var(--cg-border)", backgroundColor: "var(--cg-accent-soft)" }}>
           <div className="flex items-center gap-3">
-            <span className="flex h-10 w-10 items-center justify-center rounded-lg" style={{ backgroundColor: "#FFFFFF" }}>
+            <span className="flex h-10 w-10 items-center justify-center rounded-lg" style={{ backgroundColor: "var(--cg-surface)" }}>
               <Calendar03Icon size={20} color={PRIMARY} />
             </span>
             <div>
@@ -668,7 +668,7 @@ export function Events() {
                         </div>
 
                         {/* Quantity Counter */}
-                        <div className="flex items-center gap-2 rounded-lg border bg-white p-1" style={{ borderColor: "#D1D5DB" }}>
+                        <div className="flex items-center gap-2 rounded-lg border bg-white p-1" style={{ borderColor: "var(--cg-border)" }}>
                           <button
                             type="button"
                             disabled={qty <= 0 || soldOut}
@@ -698,7 +698,7 @@ export function Events() {
 
             {/* Guest buyer info (if not signed in) */}
             {!user?.id && (
-              <div className="mt-4 space-y-2.5 rounded-xl border p-3.5 bg-gray-50 text-xs" style={{ borderColor: "#E5E7EB" }}>
+              <div className="mt-4 space-y-2.5 rounded-xl border p-3.5 bg-gray-50 text-xs" style={{ borderColor: "var(--cg-border-subtle)" }}>
                 <p className="font-bold text-gray-700">Recipient Details (Where tickets will be sent)</p>
                 <div className="grid gap-2 sm:grid-cols-2">
                   <input
@@ -706,7 +706,7 @@ export function Events() {
                     placeholder="Full Name"
                     value={guestName}
                     onChange={(e) => setGuestName(e.target.value)}
-                    className="w-full rounded-lg border bg-white px-3 py-2 text-xs outline-none"
+                    className="w-full rounded-lg border bg-white px-3 py-2 text-xs outline-none focus-visible:ring-2 focus-visible:ring-[#2F4EA2]/50"
                     style={{ borderColor: BORDER }}
                   />
                   <input
@@ -714,7 +714,7 @@ export function Events() {
                     placeholder="Email Address"
                     value={guestEmail}
                     onChange={(e) => setGuestEmail(e.target.value)}
-                    className="w-full rounded-lg border bg-white px-3 py-2 text-xs outline-none"
+                    className="w-full rounded-lg border bg-white px-3 py-2 text-xs outline-none focus-visible:ring-2 focus-visible:ring-[#2F4EA2]/50"
                     style={{ borderColor: BORDER }}
                   />
                 </div>
@@ -723,7 +723,7 @@ export function Events() {
                   placeholder="WhatsApp Phone Number"
                   value={guestPhone}
                   onChange={(e) => setGuestPhone(e.target.value)}
-                  className="w-full rounded-lg border bg-white px-3 py-2 text-xs outline-none"
+                  className="w-full rounded-lg border bg-white px-3 py-2 text-xs outline-none focus-visible:ring-2 focus-visible:ring-[#2F4EA2]/50"
                   style={{ borderColor: BORDER }}
                 />
               </div>
@@ -731,7 +731,7 @@ export function Events() {
 
             {/* Price breakdown */}
             {totalTicketsSelected > 0 && (
-              <div className="mt-4 rounded-xl border p-3.5" style={{ borderColor: "#D1D9F0", backgroundColor: "#F8FAFF" }}>
+              <div className="mt-4 rounded-xl border p-3.5" style={{ borderColor: "var(--cg-border)", backgroundColor: "var(--cg-accent-soft)" }}>
                 <div className="flex items-center justify-between text-xs text-gray-600 mb-1">
                   <span>Selected items ({totalTicketsSelected} ticket{totalTicketsSelected > 1 ? "s" : ""})</span>
                   <span className="font-semibold text-gray-900">{currency(subtotalAmount)}</span>
@@ -814,7 +814,7 @@ export function Events() {
                     University of Port Harcourt, Choba, Rivers State
                   </p>
                   <p className="text-xs text-gray-500">
-                    Email: info@campusguide.ng · www.campusguide.ng
+                    Email: talktocampusguide@gmail.com · www.campusguide.ng
                   </p>
                 </div>
 

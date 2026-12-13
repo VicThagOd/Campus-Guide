@@ -164,12 +164,12 @@ export function PaymentConfirmation() {
   };
 
   return (
-    <div className="min-h-screen px-4 py-12" style={{ backgroundColor: "#F7F8FA" }}>
-      <div className="mx-auto max-w-xl rounded-xl border bg-white p-8" style={{ borderColor: "#BFC3C6" }}>
+    <div className="min-h-screen px-4 py-12" style={{ backgroundColor: "var(--cg-bg)" }}>
+      <div className="mx-auto max-w-xl rounded-xl border bg-white p-8" style={{ borderColor: "var(--cg-border)" }}>
         <button
           onClick={() => navigate("/")}
           className="flex items-center gap-1.5 rounded-lg border px-4 py-1.5 text-sm font-semibold transition-colors duration-150 hover:bg-white"
-          style={{ color: "#2F4EA2", border: "1px solid #BFC3C6" }}
+          style={{ color: "var(--cg-accent-text)", border: "1px solid #BFC3C6" }}
         >
           Back to Home
         </button>
@@ -185,7 +185,7 @@ export function PaymentConfirmation() {
             <Alert02Icon size={52} color="#dc2626" className="mx-auto mb-4" />
           )}
 
-          <h1 className="mb-3" style={{ fontSize: "1.75rem", fontWeight: 700, color: "#000000" }}>
+          <h1 className="mb-3" style={{ fontSize: "1.75rem", fontWeight: 700, color: "var(--cg-ink)" }}>
             {status === "checking"
               ? "Confirming Payment"
               : status === "success"
@@ -193,15 +193,15 @@ export function PaymentConfirmation() {
                 : "Confirmation Pending"}
           </h1>
 
-          <p className="mb-6" style={{ color: "#000000", opacity: 0.72 }}>
+          <p className="mb-6" style={{ color: "var(--cg-ink)", opacity: 0.72 }}>
             {message}
           </p>
 
           <div className="rounded-lg bg-gray-50 p-4 text-left">
-            <p style={{ color: "#000000", fontWeight: 600, marginBottom: "0.5rem" }}>
+            <p style={{ color: "var(--cg-ink)", fontWeight: 600, marginBottom: "0.5rem" }}>
               Product
             </p>
-            <p style={{ color: "#000000", opacity: 0.72 }}>
+            <p style={{ color: "var(--cg-ink)", opacity: 0.72 }}>
               {paymentType === "pdf"
                 ? "Past Questions PDF"
                 : paymentType === "cbt"
@@ -225,7 +225,7 @@ export function PaymentConfirmation() {
             <Link
               to="/contact"
               className="rounded-lg border border-gray-300 px-5 py-3 text-center transition-all hover:bg-gray-50"
-              style={{ color: "#000000", fontWeight: 500 }}
+              style={{ color: "var(--cg-ink)", fontWeight: 500 }}
             >
               Contact Support
             </Link>

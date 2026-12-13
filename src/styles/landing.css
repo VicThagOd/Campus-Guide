@@ -4,6 +4,21 @@
   -webkit-font-smoothing: antialiased;
 }
 
+html.dark .landing-root {
+  background-color: #0B1120;
+  color: #F3F4F6;
+}
+
+html.dark .landing-marker-line::after {
+  background-color: #1D4ED8;
+  opacity: 0.55;
+}
+
+html.dark .landing-hostel-row.hostel-selected {
+  border-color: #60A5FA;
+  background-color: #172554;
+}
+
 .landing-marker-line {
   position: relative;
   display: inline-block;

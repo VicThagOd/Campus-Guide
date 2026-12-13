@@ -369,10 +369,10 @@ export function Login() {
         </div>
 
         <div className="mb-8 text-center">
-          <h1 style={{ fontSize: '1.75rem', fontWeight: 600, color: '#2F4EA2', marginBottom: '0.5rem' }}>
+          <h1 style={{ fontSize: '1.75rem', fontWeight: 600, color: "var(--cg-accent-text)", marginBottom: '0.5rem' }}>
             Campus Guide
           </h1>
-          <p style={{ color: '#000000', opacity: 0.6 }}>
+          <p style={{ color: "var(--cg-ink)", opacity: 0.6 }}>
             {mode === 'signup' && step === 'role' ? 'Join Campus Guide as:' : mode === 'signup' ? 'Create your account' : mode === 'forgot' ? 'Reset your password' : 'Welcome back'}
           </p>
         </div>
@@ -383,18 +383,18 @@ export function Login() {
             <button
               onClick={() => handleRoleSelect('aspirant')}
               className="w-full rounded-xl border bg-white p-6 text-left transition-all duration-200 hover:border-[#2F4EA2] hover:"
-              style={{ borderColor: '#BFC3C6' }}
+              style={{ borderColor: "var(--cg-border)" }}
             >
               <div className="flex items-center gap-4 mb-3">
-                <span className="flex h-14 w-14 items-center justify-center rounded-xl" style={{ backgroundColor: '#EEF2FC' }}>
+                <span className="flex h-14 w-14 items-center justify-center rounded-xl" style={{ backgroundColor: "var(--cg-accent-soft)" }}>
                   <Target01Icon size={28} color="#2F4EA2" />
                 </span>
                 <div>
-                  <h3 className="text-lg font-bold" style={{ color: '#111827' }}>Join as Aspirant</h3>
-                  <p className="text-sm" style={{ color: '#6B7280' }}>Preparing for JAMB and post-UTME</p>
+                  <h3 className="text-lg font-bold" style={{ color: "var(--cg-ink)" }}>Join as Aspirant</h3>
+                  <p className="text-sm" style={{ color: "var(--cg-muted)" }}>Preparing for JAMB and post-UTME</p>
                 </div>
               </div>
-              <ul className="mt-3 space-y-2 text-sm" style={{ color: '#6B7280' }}>
+              <ul className="mt-3 space-y-2 text-sm" style={{ color: "var(--cg-muted)" }}>
                 <li className="flex items-center gap-2">
                   <DocumentValidationIcon size={14} color="#2F4EA2" />
                   Post-UTME practice with past questions
@@ -413,18 +413,18 @@ export function Login() {
             <button
               onClick={() => handleRoleSelect('student')}
               className="w-full rounded-xl border bg-white p-6 text-left transition-all duration-200 hover:border-[#2F4EA2] hover:"
-              style={{ borderColor: '#BFC3C6' }}
+              style={{ borderColor: "var(--cg-border)" }}
             >
               <div className="flex items-center gap-4 mb-3">
-                <span className="flex h-14 w-14 items-center justify-center rounded-xl" style={{ backgroundColor: '#EEF2FC' }}>
+                <span className="flex h-14 w-14 items-center justify-center rounded-xl" style={{ backgroundColor: "var(--cg-accent-soft)" }}>
                   <GraduationScrollIcon size={28} color="#2F4EA2" />
                 </span>
                 <div>
-                  <h3 className="text-lg font-bold" style={{ color: '#111827' }}>Join as Student</h3>
-                  <p className="text-sm" style={{ color: '#6B7280' }}>Admitted and starting at UNIPORT</p>
+                  <h3 className="text-lg font-bold" style={{ color: "var(--cg-ink)" }}>Join as Student</h3>
+                  <p className="text-sm" style={{ color: "var(--cg-muted)" }}>Admitted and starting at UNIPORT</p>
                 </div>
               </div>
-              <ul className="mt-3 space-y-2 text-sm" style={{ color: '#6B7280' }}>
+              <ul className="mt-3 space-y-2 text-sm" style={{ color: "var(--cg-muted)" }}>
                 <li className="flex items-center gap-2">
                   <GraduationScrollIcon size={14} color="#2F4EA2" />
                   Freshers Hub: clearance, fees, registration
@@ -444,7 +444,7 @@ export function Login() {
               <button
                 onClick={() => switchMode('login')}
                 className="font-medium hover:underline text-sm"
-                style={{ color: '#2F4EA2' }}
+                style={{ color: "var(--cg-accent-text)" }}
               >
                 Already have an account? Log in
               </button>
@@ -542,7 +542,7 @@ export function Login() {
 
             {mode === 'login' && (
               <div className="-mt-2 text-right">
-                <button type="button" onClick={() => switchMode('forgot')} className="text-sm font-medium hover:underline" style={{ color: '#2F4EA2' }}>
+                <button type="button" onClick={() => switchMode('forgot')} className="text-sm font-medium hover:underline" style={{ color: "var(--cg-accent-text)" }}>
                   Forgot password?
                 </button>
               </div>
@@ -587,7 +587,7 @@ export function Login() {
                     className="mt-1 h-4 w-4 rounded border-gray-300"
                     required
                   />
-                  <label htmlFor="agreed_terms" className="text-sm" style={{ color: '#111827' }}>
+                  <label htmlFor="agreed_terms" className="text-sm" style={{ color: "var(--cg-ink)" }}>
                     I have read and agree to the{' '}
                     <Link to="/terms" className="font-semibold text-[#2F4EA2] underline" target="_blank">
                       Terms of Use
@@ -617,7 +617,7 @@ export function Login() {
               <button
                 onClick={() => switchMode('signup')}
                 className="font-medium hover:underline"
-                style={{ color: '#2F4EA2' }}
+                style={{ color: "var(--cg-accent-text)" }}
               >
                 Don't have an account? Sign up
               </button>
@@ -625,7 +625,7 @@ export function Login() {
               <button
                 onClick={() => switchMode('login')}
                 className="font-medium hover:underline"
-                style={{ color: '#2F4EA2' }}
+                style={{ color: "var(--cg-accent-text)" }}
               >
                 {mode === 'forgot' ? 'Back to login' : 'Already have an account? Log in'}
               </button>

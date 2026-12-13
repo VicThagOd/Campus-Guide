@@ -107,8 +107,8 @@ export function Terms() {
           </p>
           <p className="text-[#5C5C57]">
             Questions? Contact{" "}
-            <a href="mailto:ehreekig@gmail.com" className="text-[#2F4EA2] underline">
-              ehreekig@gmail.com
+            <a href="mailto:talktocampusguide@gmail.com" className="text-[#2F4EA2] underline">
+              talktocampusguide@gmail.com
             </a>
             .
           </p>

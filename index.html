@@ -21,16 +21,19 @@
     <meta property="og:url" content="https://campusguide.ng" />
     <meta property="og:title" content="Campus Guide Post UTME | UNIPORT Past Questions & CBT Practice" />
     <meta property="og:description" content="Prepare for your UNIPORT Post UTME with confidence. Access past questions, take realistic CBT mock tests, and track your performance. Start with 2 free trials today." />
-    <meta property="og:image" content="https://campusguide.ng/icon-512x512.png" />
+    <meta property="og:image" content="https://campusguide.ng/og-preview.png" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content="Campus Guide - From JAMB to Campus Life, All in One Place" />
     <meta property="og:site_name" content="Campus Guide" />
     <meta property="og:locale" content="en_NG" />
 
     <!-- Twitter -->
     <meta name="twitter:card" content="summary_large_image" />
     <meta name="twitter:url" content="https://campusguide.ng" />
-    <meta name="twitter:title" content="Campus Guide Post UTME | UNIPORT Past Questions & CBT Practice" />
-    <meta name="twitter:description" content="Prepare for your UNIPORT Post UTME with confidence. Access past questions, take realistic CBT mock tests, and track your performance." />
-    <meta name="twitter:image" content="https://campusguide.ng/icon-512x512.png" />
+    <meta name="twitter:title" content="Campus Guide | From JAMB to Campus Life, All in One Place" />
+    <meta name="twitter:description" content="Prepare for your JAMB UTME & UNIPORT Post UTME with confidence. Access past questions, take realistic CBT mock tests, and get step-by-step help from Tammy AI." />
+    <meta name="twitter:image" content="https://campusguide.ng/og-preview.png" />
 
     <!-- Geo Tags (Nigeria) -->
     <meta name="geo.region" content="NG-RI" />
@@ -49,6 +52,22 @@
 
     <!-- PWA -->
     <meta name="theme-color" content="#2F4EA2" />
+    <script>
+      (function () {
+        try {
+          var m = localStorage.getItem("cg_theme_mode") || "system";
+          var dark = m === "dark" || (m === "system" && window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches);
+          if (dark) {
+            document.documentElement.classList.add("dark");
+            document.documentElement.dataset.theme = "dark";
+            document.documentElement.style.colorScheme = "dark";
+          } else {
+            document.documentElement.dataset.theme = "light";
+            document.documentElement.style.colorScheme = "light";
+          }
+        } catch (e) {}
+      })();
+    </script>
 
     <!-- Structured Data (JSON-LD) -->
     <script type="application/ld+json">
@@ -69,7 +88,7 @@
         "@type": "ContactPoint",
         "telephone": "+2349155856826",
         "contactType": "customer support",
-        "email": "ehreekig@gmail.com"
+        "email": "talktocampusguide@gmail.com"
       },
       "sameAs": [
         "https://www.facebook.com/profile.php?id=61555729226768",

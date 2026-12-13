@@ -60,8 +60,8 @@ export function NotificationPrompt() {
   if (!showPrompt) return null;
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 px-4 backdrop-blur-xs animate-in fade-in duration-200">
-      <div className="w-full max-w-md overflow-hidden rounded-2xl bg-white p-6 shadow-2xl border border-gray-100 transform transition-all">
+    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 px-4 animate-in fade-in duration-200">
+      <div className="w-full max-w-md overflow-hidden rounded-2xl bg-white p-6 border border-[#BFC3C6] transform transition-all">
         <div className="flex items-center gap-3 mb-4">
           <div className="flex h-12 w-12 items-center justify-center rounded-xl bg-blue-50 text-[#2F4EA2]">
             <svg className="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -87,7 +87,7 @@ export function NotificationPrompt() {
           <button
             type="button"
             onClick={handleAllow}
-            className="w-full py-2.5 px-4 rounded-xl bg-[#2F4EA2] hover:bg-[#253e82] text-white text-sm font-semibold shadow-sm transition-colors cursor-pointer text-center"
+            className="w-full py-2.5 px-4 rounded-xl bg-[#2F4EA2] hover:bg-[#253e82] text-white text-sm font-semibold transition-colors cursor-pointer text-center"
           >
             Allow Notifications
           </button>

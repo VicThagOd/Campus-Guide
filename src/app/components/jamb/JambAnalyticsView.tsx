@@ -218,7 +218,7 @@ export function JambAnalyticsView({
   const p2 = { x: 170, y: Math.round(140 + (s2.syllabusCoverage / 100) * rMax) };
   const p3 = { x: Math.round(170 - (s3.syllabusCoverage / 100) * rMax), y: 140 };
 
-  const labelColor = (acc: number) => (acc >= 75 ? "#16A34A" : acc > 0 && acc < 65 ? "#DC2626" : "#111827");
+  const labelColor = (acc: number) => (acc >= 75 ? "#16A34A" : acc > 0 && acc < 65 ? "#DC2626" : "var(--cg-ink)");
   const inspectedSubject = subjectPillars.find((s) => s.slug === inspectedSlug);
 
   const avgTimeSeconds = useMemo(() => {
@@ -321,7 +321,7 @@ export function JambAnalyticsView({
                 <div className="relative w-36 h-36 shrink-0 flex items-center justify-center">
                   <svg viewBox="0 0 120 120" className="w-full h-full -rotate-90">
                     {totalSeconds === 0 ? (
-                      <circle cx="60" cy="60" r={radius} fill="transparent" stroke="#E5E7EB" strokeWidth="18" />
+                      <circle cx="60" cy="60" r={radius} fill="transparent" stroke="var(--cg-border)" strokeWidth="18" />
                     ) : (
                       subjectPillars.map((s) => {
                         const pct = s.seconds / totalSeconds;
@@ -380,23 +380,23 @@ export function JambAnalyticsView({
               <div className="flex items-center justify-center">
                 <div className="relative w-full max-w-[300px] h-[250px]">
                   <svg viewBox="0 0 340 280" className="w-full h-full">
-                    <polygon points="170,119 191,140 170,161 149,140" fill="none" stroke="#E5E7EB" strokeWidth="1" />
-                    <polygon points="170,99 211,140 170,181 129,140" fill="none" stroke="#E5E7EB" strokeWidth="1" />
-                    <polygon points="170,78 232,140 170,202 108,140" fill="none" stroke="#E5E7EB" strokeWidth="1" />
+                    <polygon points="170,119 191,140 170,161 149,140" fill="none" stroke="var(--cg-border)" strokeWidth="1" />
+                    <polygon points="170,99 211,140 170,181 129,140" fill="none" stroke="var(--cg-border)" strokeWidth="1" />
+                    <polygon points="170,78 232,140 170,202 108,140" fill="none" stroke="var(--cg-border)" strokeWidth="1" />
                     <polygon
                       points="170,58 252,140 170,222 88,140"
                       fill="none"
-                      stroke="#D1D5DB"
+                      stroke="var(--cg-border)"
                       strokeWidth="1.5"
                       strokeDasharray="3 3"
                     />
-                    <line x1="170" y1="58" x2="170" y2="222" stroke="#E5E7EB" strokeWidth="1" />
-                    <line x1="88" y1="140" x2="252" y2="140" stroke="#E5E7EB" strokeWidth="1" />
+                    <line x1="170" y1="58" x2="170" y2="222" stroke="var(--cg-border)" strokeWidth="1" />
+                    <line x1="88" y1="140" x2="252" y2="140" stroke="var(--cg-border)" strokeWidth="1" />
                     <polygon
                       points={`${p0.x},${p0.y} ${p1.x},${p1.y} ${p2.x},${p2.y} ${p3.x},${p3.y}`}
-                      fill="#2F4EA2"
-                      fillOpacity="0.18"
-                      stroke="#2F4EA2"
+                      fill="var(--cg-accent-text)"
+                      fillOpacity="0.22"
+                      stroke="var(--cg-accent-text)"
                       strokeWidth="2.5"
                       strokeLinejoin="round"
                     />

@@ -703,7 +703,7 @@ export function JambExam() {
               value={reportReason}
               onChange={(e) => setReportReason(e.target.value)}
               placeholder="Describe the issue..."
-              className="w-full h-24 p-2.5 text-xs sm:text-sm border border-[#BFC3C6] rounded-lg focus:outline-none focus:border-[#2F4EA2]"
+              className="w-full h-24 p-2.5 text-xs sm:text-sm border border-[#BFC3C6] rounded-lg outline-none focus-visible:ring-2 focus-visible:ring-[#2F4EA2]/50 focus:border-[#2F4EA2]"
             />
           </div>
           <AlertDialogFooter>

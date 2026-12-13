@@ -21,13 +21,13 @@ export function Results() {
   const incorrectQuestions: IncorrectQuestion[] = result?.incorrectQuestions ?? [];
 
   return (
-    <div className="min-h-screen" style={{ backgroundColor: "#F7F8FA" }}>
+    <div className="min-h-screen" style={{ backgroundColor: "var(--cg-bg)" }}>
       <div className="mx-auto max-w-3xl px-4 py-8">
-        <div className="mb-6 rounded-xl border bg-white p-8 text-center" style={{ borderColor: "#BFC3C6" }}>
+        <div className="mb-6 rounded-xl border bg-white p-8 text-center" style={{ borderColor: "var(--cg-border)" }}>
           <div className="mb-6">
             <Award01Icon size={64} color="#2F4EA2" className="mx-auto mb-4" />
-            <h1 style={{ fontSize: "2rem", fontWeight: 600, color: "#000000", marginBottom: "0.5rem" }}>Test Completed!</h1>
-            <p style={{ color: "#000000", opacity: 0.7 }}>Here&apos;s how you performed in the test.</p>
+            <h1 style={{ fontSize: "2rem", fontWeight: 600, color: "var(--cg-ink)", marginBottom: "0.5rem" }}>Test Completed!</h1>
+            <p style={{ color: "var(--cg-ink)", opacity: 0.7 }}>Here&apos;s how you performed in the test.</p>
           </div>
 
           <div className="mb-8">
@@ -39,8 +39,8 @@ export function Results() {
             >
               <span className="tabular-nums" style={{ fontSize: "3rem", fontWeight: 700, color: score >= 50 ? "#FFFFFF" : "#000000", fontVariantNumeric: "tabular-nums" }}>{score}%</span>
             </div>
-            <p className="tabular-nums" style={{ color: "#000000", fontWeight: 500, fontVariantNumeric: "tabular-nums" }}>{correct} out of {total} questions correct</p>
-            <p className="tabular-nums" style={{ color: "#000000", opacity: 0.7, marginTop: "0.35rem", fontVariantNumeric: "tabular-nums" }}>{pointsEarned} out of {pointsPossible} points earned</p>
+            <p className="tabular-nums" style={{ color: "var(--cg-ink)", fontWeight: 500, fontVariantNumeric: "tabular-nums" }}>{correct} out of {total} questions correct</p>
+            <p className="tabular-nums" style={{ color: "var(--cg-ink)", opacity: 0.7, marginTop: "0.35rem", fontVariantNumeric: "tabular-nums" }}>{pointsEarned} out of {pointsPossible} points earned</p>
           </div>
 
           <div className="mb-8 grid grid-cols-2 gap-4 md:grid-cols-4">
@@ -62,7 +62,7 @@ export function Results() {
             <Link
               to="/post-utme"
               className="min-h-[44px] flex items-center justify-center gap-2 rounded-lg border-2 px-6 py-3 transition-colors duration-150 hover:bg-gray-50 text-sm font-semibold"
-              style={{ borderColor: "#2F4EA2", color: "#2F4EA2" }}
+              style={{ borderColor: "#2F4EA2", color: "var(--cg-accent-text)" }}
             >
               <Home01Icon size={18} />
               Back to Practice Hub
@@ -70,8 +70,8 @@ export function Results() {
           </div>
         </div>
 
-        <div className="mb-6 rounded-xl border bg-white p-6" style={{ borderColor: "#BFC3C6" }}>
-          <h3 className="mb-4 flex items-center gap-2 text-lg font-bold tracking-tight" style={{ color: "#000000" }}>
+        <div className="mb-6 rounded-xl border bg-white p-6" style={{ borderColor: "var(--cg-border)" }}>
+          <h3 className="mb-4 flex items-center gap-2 text-lg font-bold tracking-tight" style={{ color: "var(--cg-ink)" }}>
             <AnalyticsUpIcon size={24} color="#2F4EA2" />
             Performance Breakdown
           </h3>
@@ -79,8 +79,8 @@ export function Results() {
             {subjectBreakdown.map((item) => (
               <div key={item.subject}>
                 <div className="mb-2 flex items-center justify-between">
-                  <span style={{ fontWeight: 500, color: "#000000" }}>{item.subject}</span>
-                  <span className="tabular-nums" style={{ fontWeight: 600, color: "#2F4EA2", fontVariantNumeric: "tabular-nums" }}>
+                  <span style={{ fontWeight: 500, color: "var(--cg-ink)" }}>{item.subject}</span>
+                  <span className="tabular-nums" style={{ fontWeight: 600, color: "var(--cg-accent-text)", fontVariantNumeric: "tabular-nums" }}>
                     {item.correct}/{item.total} correct ({item.score}%)
                   </span>
                 </div>
@@ -118,8 +118,8 @@ export function Results() {
 function MetricTile({ label, value }: { label: string; value: string }) {
   return (
     <div className="rounded-lg bg-gray-50 p-4">
-      <p style={{ color: "#000000", opacity: 0.6, fontSize: "0.875rem" }}>{label}</p>
-      <p className="tabular-nums" style={{ color: "#2F4EA2", fontWeight: 700, marginTop: "0.35rem", fontVariantNumeric: "tabular-nums" }}>{value}</p>
+      <p style={{ color: "var(--cg-ink)", opacity: 0.6, fontSize: "0.875rem" }}>{label}</p>
+      <p className="tabular-nums" style={{ color: "var(--cg-accent-text)", fontWeight: 700, marginTop: "0.35rem", fontVariantNumeric: "tabular-nums" }}>{value}</p>
     </div>
   );
 }

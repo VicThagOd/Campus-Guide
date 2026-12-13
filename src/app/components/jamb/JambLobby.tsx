@@ -541,22 +541,10 @@ export function JambLobby() {
           </button>
         </div>
 
-        {/* Clean Title + Tour + Back to Dashboard */}
+        {/* Clean Title + Back to Dashboard */}
         <div className="flex items-center justify-between gap-3">
           <h2 className="text-2xl lg:text-3xl font-extrabold text-[#111827] tracking-tight">Lobby</h2>
-          <div className="flex items-center gap-2">
-            <button
-              type="button"
-              onClick={() => {
-                setTourStep(0);
-                setShowTourModal(true);
-              }}
-              className="rounded-lg border border-[#BFC3C6] bg-white px-3 py-1.5 text-xs sm:text-sm font-semibold text-[#111827] hover:border-[#2F4EA2] transition-colors cursor-pointer"
-            >
-              App Tour
-            </button>
-            <BackButton to="/dashboard" label="Back to Dashboard" />
-          </div>
+          <BackButton to="/dashboard" label="Back to Dashboard" />
         </div>
 
         {/* Desktop Responsive Grid: 8 Columns Left, 4 Columns Right */}
@@ -588,7 +576,7 @@ export function JambLobby() {
 
                 <div className="flex sm:flex-col items-center justify-between sm:justify-center gap-4 shrink-0">
                   <div className="w-28 h-28 lg:w-36 lg:h-36 shrink-0 overflow-hidden flex items-center justify-center">
-                    <img src={getCombinationHeroKit()} alt="CBT Study Kit" className="w-full h-full object-contain drop-" />
+                    <img src={getCombinationHeroKit()} alt="CBT Study Kit" className="w-full h-full object-contain" />
                   </div>
 
                   <button
@@ -789,7 +777,7 @@ export function JambLobby() {
                     setSelectedYear(years[0]);
                   }
                 }}
-                className="w-full h-11 px-3 rounded-xl border border-gray-300 bg-white text-xs font-semibold text-gray-900 focus:outline-none focus:border-[#2F4EA2]"
+                className="w-full h-11 px-3 rounded-xl border border-gray-300 bg-white text-xs font-semibold text-gray-900 outline-none focus-visible:ring-2 focus-visible:ring-[#2F4EA2]/50 focus:border-[#2F4EA2]"
               >
                 {selectedSubjects.map((slug) => (
                   <option key={slug} value={slug}>
@@ -804,7 +792,7 @@ export function JambLobby() {
               <select
                 value={selectedYear}
                 onChange={(e) => setSelectedYear(Number(e.target.value))}
-                className="w-full h-11 px-3 rounded-xl border border-gray-300 bg-white text-xs font-semibold text-gray-900 focus:outline-none focus:border-[#2F4EA2]"
+                className="w-full h-11 px-3 rounded-xl border border-gray-300 bg-white text-xs font-semibold text-gray-900 outline-none focus-visible:ring-2 focus-visible:ring-[#2F4EA2]/50 focus:border-[#2F4EA2]"
               >
                 {availableYears.map((yr) => (
                   <option key={yr} value={yr}>

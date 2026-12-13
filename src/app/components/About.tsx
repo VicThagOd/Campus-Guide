@@ -3,9 +3,9 @@ import { SEO } from "./SEO";
 import { PublicShell } from "./PublicShell";
 
 const PRIMARY = "#2F4EA2";
-const INK = "#111827";
-const MUTED = "#6B7280";
-const BORDER = "#BFC3C6";
+const INK = "var(--cg-ink)";
+const MUTED = "var(--cg-muted)";
+const BORDER = "var(--cg-border)";
 const SECTION_BG = "#F7F8FA";
 
 export function About() {

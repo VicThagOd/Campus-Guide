@@ -94,7 +94,7 @@ export function Calculator({ onClose }: CalculatorProps) {
         <div className="flex items-center justify-between mb-3 pb-2 border-b border-gray-100">
           <div className="flex items-center gap-2">
             <span className="w-2 h-2 rounded-full" style={{ backgroundColor: "#2F4EA2" }} />
-            <h3 className="text-xs sm:text-sm font-semibold tracking-tight" style={{ color: "#2F4EA2" }}>
+            <h3 className="text-xs sm:text-sm font-semibold tracking-tight" style={{ color: "var(--cg-accent-text)" }}>
               CBT Calculator
             </h3>
           </div>
@@ -112,7 +112,7 @@ export function Calculator({ onClose }: CalculatorProps) {
             type="text"
             value={display}
             readOnly
-            className="w-full bg-transparent text-right text-2xl font-bold text-gray-900 outline-none tabular-nums"
+            className="w-full bg-transparent text-right text-2xl font-bold text-gray-900 outline-none focus-visible:ring-2 focus-visible:ring-[#2F4EA2]/50 tabular-nums"
             style={{
               fontVariantNumeric: "tabular-nums",
               fontFamily: 'ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace',

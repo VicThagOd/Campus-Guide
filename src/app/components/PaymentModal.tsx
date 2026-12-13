@@ -64,16 +64,16 @@ export function PaymentModal({
         </button>
 
         <div className="mb-6 text-center">
-          <h2 style={{ fontSize: "1.5rem", fontWeight: 600, color: "#2F4EA2" }}>{title}</h2>
-          <p style={{ color: "#000000", opacity: 0.7 }}>{description}</p>
+          <h2 style={{ fontSize: "1.5rem", fontWeight: 600, color: "var(--cg-accent-text)" }}>{title}</h2>
+          <p style={{ color: "var(--cg-ink)", opacity: 0.7 }}>{description}</p>
         </div>
 
         <div className="mb-6 rounded-lg bg-gray-50 p-6 text-center">
-          <p className="mb-2" style={{ color: "#000000", opacity: 0.6, fontSize: "0.875rem" }}>
+          <p className="mb-2" style={{ color: "var(--cg-ink)", opacity: 0.6, fontSize: "0.875rem" }}>
             Amount to pay
           </p>
-          <div style={{ fontSize: "2.5rem", fontWeight: 700, color: "#2F4EA2" }}>N{amount.toLocaleString()}</div>
-          <p style={{ color: "#000000", opacity: 0.6, fontSize: "0.875rem", marginTop: "0.5rem" }}>{benefitText}</p>
+          <div style={{ fontSize: "2.5rem", fontWeight: 700, color: "var(--cg-accent-text)" }}>N{amount.toLocaleString()}</div>
+          <p style={{ color: "var(--cg-ink)", opacity: 0.6, fontSize: "0.875rem", marginTop: "0.5rem" }}>{benefitText}</p>
         </div>
 
         <button
@@ -88,11 +88,11 @@ export function PaymentModal({
 
         {paymentError ? <p className="mt-4 text-sm text-red-600">{paymentError}</p> : null}
 
-        <p className="mt-4 text-sm" style={{ color: "#000000", opacity: 0.65 }}>
+        <p className="mt-4 text-sm" style={{ color: "var(--cg-ink)", opacity: 0.65 }}>
           After payment, we will confirm it automatically and unlock only the item you paid for.
         </p>
 
-        <p className="mt-6 text-center" style={{ fontSize: "0.75rem", color: "#000000", opacity: 0.5 }}>
+        <p className="mt-6 text-center" style={{ fontSize: "0.75rem", color: "var(--cg-ink)", opacity: 0.5 }}>
           Secure payment powered by Flutterwave
         </p>
       </div>

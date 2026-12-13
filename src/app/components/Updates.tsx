@@ -18,21 +18,21 @@ interface UpdateRow {
 }
 
 const PRIMARY = "#2F4EA2";
-const INK = "#111827";
-const MUTED = "#6B7280";
-const BORDER = "#BFC3C6";
+const INK = "var(--cg-ink)";
+const MUTED = "var(--cg-muted)";
+const BORDER = "var(--cg-border)";
 const SECTION_BG = "#F7F8FA";
 
 function categoryStyle(category: string | null) {
   switch (category) {
     case "post-utme":
-      return { backgroundColor: "#EEF2FC", color: PRIMARY };
+      return { backgroundColor: "var(--cg-accent-soft)", color: PRIMARY };
     case "admission":
       return { backgroundColor: "#E7F6EC", color: "#16A34A" };
     case "clearance":
       return { backgroundColor: "#FEF6E4", color: "#B7791F" };
     default:
-      return { backgroundColor: "#F3F4F6", color: MUTED };
+      return { backgroundColor: "var(--cg-surface-2)", color: MUTED };
   }
 }
 
@@ -94,7 +94,7 @@ export function Updates() {
           </div>
         ) : updates.length === 0 ? (
           <div className="mx-auto max-w-md py-16 text-center">
-            <div className="mx-auto mb-5 flex h-14 w-14 items-center justify-center rounded-xl" style={{ backgroundColor: "#EEF2FC" }}>
+            <div className="mx-auto mb-5 flex h-14 w-14 items-center justify-center rounded-xl" style={{ backgroundColor: "var(--cg-accent-soft)" }}>
               <Notification03Icon size={28} color={PRIMARY} />
             </div>
             <h2 className="text-xl font-bold tracking-tight" style={{ color: INK }}>

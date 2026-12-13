@@ -75,16 +75,16 @@ export const AVAILABLE_SUBJECT_SLUGS: string[] = [
 ];
 
 export const SUBJECT_AVAILABLE_YEARS: Record<string, number[]> = {
-  accounting: [2025, 2024, 2023, 2022, 2021, 2020, 2019, 2018, 2017, 2016, 2015, 2014, 2013, 2012, 2011, 2010, 2009, 2008, 2007, 2006, 2005, 2004, 2003, 2002, 2001, 2000, 1999, 1998, 1997],
-  biology: [2012, 2011, 2010, 2009, 2008, 2007, 2006, 2005, 2004, 2003],
+  accounting: [2026, 2025, 2024, 2023, 2022, 2021, 2020, 2019, 2018, 2017, 2016, 2015, 2014, 2013, 2012, 2011, 2010, 2009, 2008, 2007, 2006, 2005, 2004, 2003, 2002, 2001, 2000],
+  biology: [2026, 2025, 2024, 2023, 2022, 2021, 2020, 2019, 2018, 2017, 2016, 2015, 2014, 2013, 2012, 2011, 2010, 2009, 2008, 2007, 2006, 2005, 2004, 2003],
   chemistry: [2026, 2025, 2024, 2023, 2022, 2021, 2020, 2019, 2018, 2017, 2016, 2015, 2014, 2013, 2012, 2011, 2010, 2009, 2008, 2007, 2006, 2005, 2004, 2003, 2002, 2001],
-  commerce: [2016, 2013, 2012, 2011, 2010, 2009, 2008, 2007, 2006, 2005, 2004, 2003, 2002, 2001, 2000, 1990],
-  crk: [2019, 2015, 2013, 2012, 2011, 2010, 2009, 2008, 2007, 2006, 2005],
-  economics: [2013, 2012, 2011, 2010, 2009, 2008, 2007, 2006, 2004, 2003, 2001],
-  english: [2026, 2025, 2024, 2023, 2022, 2021, 2020, 2019, 2018, 2017, 2016, 2015, 2014, 2013, 2012, 2011, 2010, 2009, 2008, 2007, 2006, 2005, 2004, 2003, 2002, 2001, 2000, 1994, 1993, 1992, 1991, 1990, 1989, 1988, 1987, 1986, 1985],
-  englishlit: [2020, 2019, 2018, 2017, 2016, 2015, 2013, 2012, 2010, 2009, 2008, 2007, 2006],
-  geography: [2020, 2019, 2018, 2017, 2016, 2014, 2013, 2012, 2011, 2010, 2009, 2008, 2007, 2006],
-  government: [2025, 2024, 2023, 2022, 2021, 2020, 2019, 2018, 2017, 2016, 2015, 2014, 2013, 2012, 2011, 2010, 2009, 2008, 2007, 2006, 2005, 2004, 2003, 2002, 2001],
+  commerce: [2026, 2025, 2024, 2023, 2022, 2021, 2020, 2019, 2018, 2017, 2016, 2015, 2014, 2013, 2012, 2011, 2010, 2009, 2008, 2007, 2006, 2005],
+  crk: [2026, 2025, 2024, 2023, 2022, 2021, 2020, 2019, 2018, 2017, 2016, 2015, 2014, 2013, 2012, 2011, 2010, 2009, 2008, 2007, 2006, 2005],
+  economics: [2026, 2025, 2024, 2023, 2022, 2021, 2020, 2019, 2018, 2017, 2016, 2015, 2014, 2013, 2012, 2011, 2010, 2009, 2008, 2007, 2006, 2005, 2004, 2003, 2002, 2001],
+  english: [2026, 2025, 2024, 2023, 2022, 2021, 2020, 2019, 2018, 2017, 2016, 2015, 2014, 2013, 2012, 2011, 2010, 2009, 2008, 2007, 2006, 2005, 2004, 2003, 2002, 2001, 2000],
+  englishlit: [2026, 2025, 2024, 2023, 2022, 2021, 2020, 2019, 2018, 2017, 2016, 2015, 2014, 2013],
+  geography: [2026, 2025, 2024, 2023, 2022, 2021, 2020, 2019, 2018, 2017],
+  government: [2026, 2025, 2024, 2023, 2022, 2021, 2020, 2019, 2018, 2017, 2016, 2015, 2014, 2013, 2012, 2011, 2010, 2009, 2008, 2007, 2006, 2005, 2004, 2003, 2002, 2001],
   mathematics: [2026, 2025, 2024, 2023, 2022, 2021, 2020, 2019, 2018, 2017, 2016, 2015, 2014, 2013, 2012, 2011, 2010, 2009, 2008, 2007, 2006, 2005, 2004, 2003, 2002, 2001, 2000],
   physics: [2026, 2025, 2024, 2023, 2022, 2021, 2020, 2019, 2018, 2017, 2016, 2015, 2014, 2013, 2012, 2011, 2010, 2009, 2008, 2007, 2006, 2005, 2004],
 };
@@ -1034,6 +1034,10 @@ export async function generateTopicDrillAsync(
 }
 
 const NOVEL_CONFIG: Record<string, { title: string; pattern: RegExp }> = {
+  'wounds-to-wings': {
+    title: 'Wounds to Wings',
+    pattern: /wounds to wings|ade deji|nagoma|mrs\.?\s*bunmi/i,
+  },
   'life-changer': {
     title: 'The Life Changer',
     pattern: /life changer|umbrage|salma|talle|bint|omar|zakiya|labaran|teema|habeeb|lafiya/i,
@@ -1068,6 +1072,35 @@ export async function generateNovelDrillAsync(
   const cfg = NOVEL_CONFIG[novelKey];
   if (!cfg) {
     throw new Error(`Unknown prescribed text: ${novelKey}`);
+  }
+
+  if (novelKey === 'wounds-to-wings') {
+    const mod = await import('../../data/jamb/wounds_to_wings.json');
+    const rawPool = ((mod.default || mod) as JambQuestion[]).map((q) => ({
+      ...q,
+      subjectSlug: 'english',
+      topic: cfg.title,
+    }));
+    const selectedQuestions = shuffleArray(rawPool).slice(0, Math.min(count, rawPool.length));
+    return {
+      id: `jamb-novel-${novelKey}-${Date.now()}`,
+      course: cfg.title,
+      config: {
+        facultyCourse: `Prescribed Text: ${cfg.title}`,
+        subjects: [{ slug: 'english', name: 'Use of English', count: selectedQuestions.length }],
+        totalQuestions: selectedQuestions.length,
+        durationMinutes,
+        isOfficialMock: false,
+      },
+      questions: selectedQuestions,
+      subjectOffsets: {
+        english: {
+          start: 0,
+          end: Math.max(0, selectedQuestions.length - 1),
+          count: selectedQuestions.length,
+        },
+      },
+    };
   }
 
   const [engMod, litMod] = await Promise.all([

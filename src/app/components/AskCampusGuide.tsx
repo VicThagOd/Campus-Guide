@@ -11,9 +11,9 @@ import { whatsappLink, whatsappMessages } from '../../lib/whatsapp';
 import { FaqList } from './FaqList';
 
 const PRIMARY = '#2F4EA2';
-const INK = '#111827';
-const MUTED = '#6B7280';
-const BORDER = '#BFC3C6';
+const INK = "var(--cg-ink)";
+const MUTED = "var(--cg-muted)";
+const BORDER = "var(--cg-border)";
 
 const CATEGORIES = [
   'Admission',
@@ -135,11 +135,11 @@ export function AskCampusGuide() {
         title="Ask Campus Guide"
         description="Ask anything about UNIPORT and get a straight answer."
       />
-      <div className="min-h-screen" style={{ backgroundColor: '#F7F8FA' }}>
+      <div className="min-h-screen" style={{ backgroundColor: "var(--cg-bg)" }}>
         <div className="mx-auto max-w-3xl px-4 py-8 space-y-8">
           {/* Header */}
           <div>
-            <span className="flex h-12 w-12 items-center justify-center rounded-xl" style={{ backgroundColor: '#EEF2FC' }}>
+            <span className="flex h-12 w-12 items-center justify-center rounded-xl" style={{ backgroundColor: "var(--cg-accent-soft)" }}>
               <RiQuestionAnswerLine size={24} color={PRIMARY} />
             </span>
             <h1 className="mt-4 text-2xl font-bold tracking-tight" style={{ color: INK }}>
@@ -267,7 +267,7 @@ export function AskCampusGuide() {
                         {q.question}
                       </p>
                       {q.answer && (
-                        <div className="mt-3 rounded-lg border p-3" style={{ borderColor: '#D1D9F0', backgroundColor: '#F9FAFB' }}>
+                        <div className="mt-3 rounded-lg border p-3" style={{ borderColor: "var(--cg-border)", backgroundColor: "var(--cg-bg)" }}>
                           <p className="text-[11px] font-semibold" style={{ color: PRIMARY }}>
                             ANSWER
                           </p>
@@ -295,10 +295,10 @@ export function AskCampusGuide() {
           {/* WhatsApp Action Strip (Identical to rest of site) */}
           <div
             className="flex flex-col items-center justify-between gap-4 rounded-2xl border p-6 md:flex-row"
-            style={{ borderColor: '#D1D9F0', backgroundColor: '#EEF2FC' }}
+            style={{ borderColor: "var(--cg-border)", backgroundColor: "var(--cg-accent-soft)" }}
           >
             <div className="flex items-center gap-3">
-              <span className="flex h-10 w-10 items-center justify-center rounded-lg" style={{ backgroundColor: '#FFFFFF' }}>
+              <span className="flex h-10 w-10 items-center justify-center rounded-lg" style={{ backgroundColor: "var(--cg-surface)" }}>
                 <SiWhatsapp size={20} color="#25D366" />
               </span>
               <div>

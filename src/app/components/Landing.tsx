@@ -592,10 +592,11 @@ export function Landing() {
                   </div>
                   <div className="w-full h-1.5 rounded-full bg-[#E5E7EB] overflow-hidden">
                     <div
-                      className="h-full rounded-full bg-[#2F4EA2]"
+                      className="w-full h-full rounded-full bg-[#2F4EA2]"
                       style={{
-                        width: `${pdfProgress}%`,
-                        transition: pdfProgress === 0 ? "none" : "width 500ms cubic-bezier(0.22, 1, 0.36, 1)",
+                        transform: `scaleX(${Math.max(0, Math.min(1, pdfProgress / 100))})`,
+                        transformOrigin: "left center",
+                        transition: pdfProgress === 0 ? "none" : "transform 500ms cubic-bezier(0.22, 1, 0.36, 1)",
                       }}
                     />
                   </div>

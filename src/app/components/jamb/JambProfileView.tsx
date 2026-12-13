@@ -406,7 +406,7 @@ export function JambProfileView({
                         fontFamily:
                           'ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace',
                       }}
-                      className="flex-1 px-3 py-2 rounded-lg border border-gray-300 text-xs font-semibold text-[#111827] uppercase tracking-wider focus:outline-none focus:border-[#2F4EA2]"
+                      className="flex-1 px-3 py-2 rounded-lg border border-gray-300 text-xs font-semibold text-[#111827] uppercase tracking-wider outline-none focus-visible:ring-2 focus-visible:ring-[#2F4EA2]/50 focus:border-[#2F4EA2]"
                     />
                     <button
                       type="submit"

@@ -17,14 +17,14 @@ function renderQuestionText(text: string): JSX.Element {
       {parts.map((part, index) => {
         if (part.startsWith("**") && part.endsWith("**")) {
           return (
-            <strong key={index} style={{ fontWeight: 700, color: "#2F4EA2" }}>
+            <strong key={index} style={{ fontWeight: 700, color: "var(--cg-accent-text)" }}>
               {part.slice(2, -2)}
             </strong>
           );
         }
         if (part.startsWith("__") && part.endsWith("__")) {
           return (
-            <u key={index} style={{ textDecoration: "underline", color: "#2F4EA2" }}>
+            <u key={index} style={{ textDecoration: "underline", color: "var(--cg-accent-text)" }}>
               {part.slice(2, -2)}
             </u>
           );
@@ -63,12 +63,12 @@ function getOptionStyle(params: {
     return { backgroundColor: "#EF4444", borderColor: "#DC2626", color: "#FFFFFF" };
   }
   if (isCorrect) {
-    return { backgroundColor: "#DCFCE7", borderColor: "#22C55E", color: "#000000" };
+    return { backgroundColor: "#DCFCE7", borderColor: "#22C55E", color: "var(--cg-ink)" };
   }
   if (isSelected && selected === "") {
-    return { backgroundColor: "#FFFFFF", borderColor: "#BFC3C6", color: "#000000" };
+    return { backgroundColor: "var(--cg-surface)", borderColor: "var(--cg-border)", color: "var(--cg-ink)" };
   }
-  return { backgroundColor: "#FFFFFF", borderColor: "#BFC3C6", color: "#000000" };
+  return { backgroundColor: "var(--cg-surface)", borderColor: "var(--cg-border)", color: "var(--cg-ink)" };
 }
 
 function computeCorrectness(payload: ExamReviewPayload, index: number) {
@@ -117,9 +117,9 @@ export function ExamReview() {
 
   if (!payload) {
     return (
-      <div className="min-h-screen flex items-center justify-center" style={{ backgroundColor: "#F7F8FA" }}>
-        <div className="rounded-xl border bg-white p-8 text-center max-w-md" style={{ borderColor: "#BFC3C6" }}>
-          <h2 style={{ fontSize: "1.25rem", fontWeight: 700, color: "#000000" }}>No review data found</h2>
+      <div className="min-h-screen flex items-center justify-center" style={{ backgroundColor: "var(--cg-bg)" }}>
+        <div className="rounded-xl border bg-white p-8 text-center max-w-md" style={{ borderColor: "var(--cg-border)" }}>
+          <h2 style={{ fontSize: "1.25rem", fontWeight: 700, color: "var(--cg-ink)" }}>No review data found</h2>
           <p className="mt-2 text-sm text-slate-600">
             Take a test first, then open the review immediately from the results page.
           </p>
@@ -139,30 +139,30 @@ export function ExamReview() {
   const selected = answers[currentQuestion] || "";
 
   return (
-    <div className="min-h-screen" style={{ backgroundColor: "#F7F8FA" }}>
+    <div className="min-h-screen" style={{ backgroundColor: "var(--cg-bg)" }}>
       <div className="mx-auto max-w-5xl px-4 py-8">
         <div className="mb-5 flex items-center justify-between gap-4">
           <BackButton to="/" label="Back to Home" />
 
           <div className="flex flex-wrap items-center justify-end gap-3 text-sm">
-            <span className="inline-flex items-center gap-1 rounded-full border bg-white px-3 py-1" style={{ borderColor: "#BFC3C6" }}>
+            <span className="inline-flex items-center gap-1 rounded-full border bg-white px-3 py-1" style={{ borderColor: "var(--cg-border)" }}>
               <CheckmarkCircle02Icon size={16} color="#16A34A" />
               {counts.correct} correct
             </span>
-            <span className="inline-flex items-center gap-1 rounded-full border bg-white px-3 py-1" style={{ borderColor: "#BFC3C6" }}>
+            <span className="inline-flex items-center gap-1 rounded-full border bg-white px-3 py-1" style={{ borderColor: "var(--cg-border)" }}>
               <Cancel01Icon size={16} color="#DC2626" />
               {counts.wrong} wrong
             </span>
-            <span className="inline-flex items-center gap-1 rounded-full border bg-white px-3 py-1" style={{ borderColor: "#BFC3C6" }}>
+            <span className="inline-flex items-center gap-1 rounded-full border bg-white px-3 py-1" style={{ borderColor: "var(--cg-border)" }}>
               {counts.unanswered} unanswered
             </span>
           </div>
         </div>
 
         <div className="grid gap-6 lg:grid-cols-[1.9fr_1fr]">
-          <div className="rounded-xl border bg-white p-6" style={{ borderColor: "#BFC3C6" }}>
+          <div className="rounded-xl border bg-white p-6" style={{ borderColor: "var(--cg-border)" }}>
             <div className="mb-4">
-              <h2 style={{ fontSize: "1.25rem", fontWeight: 700, color: "#2F4EA2" }}>Exam Review</h2>
+              <h2 style={{ fontSize: "1.25rem", fontWeight: 700, color: "var(--cg-accent-text)" }}>Exam Review</h2>
               <p className="text-sm text-slate-600">
                 Question {currentQuestion + 1} of {questions.length} •{" "}
                 <span className="font-medium text-slate-900">{current.subject}</span>
@@ -170,7 +170,7 @@ export function ExamReview() {
             </div>
 
             <div className="mb-6">
-              <h3 style={{ fontSize: "1.125rem", fontWeight: 500, color: "#000000", lineHeight: 1.6 }}>
+              <h3 style={{ fontSize: "1.125rem", fontWeight: 500, color: "var(--cg-ink)", lineHeight: 1.6 }}>
                 {renderQuestionText(current.question)}
               </h3>
             </div>
@@ -208,7 +208,7 @@ export function ExamReview() {
                 onClick={() => setCurrentQuestion((v) => Math.max(0, v - 1))}
                 disabled={currentQuestion === 0}
                 className="rounded-lg border-2 px-6 py-3 transition-all disabled:opacity-40"
-                style={{ borderColor: "#2F4EA2", color: "#2F4EA2", fontWeight: 500 }}
+                style={{ borderColor: "#2F4EA2", color: "var(--cg-accent-text)", fontWeight: 500 }}
               >
                 Previous
               </button>
@@ -224,8 +224,8 @@ export function ExamReview() {
             </div>
           </div>
 
-          <div className="rounded-xl border bg-white p-4 lg:sticky lg:top-8" style={{ borderColor: "#BFC3C6" }}>
-            <p className="text-center" style={{ fontSize: "0.875rem", color: "#000000", opacity: 0.6 }}>
+          <div className="rounded-xl border bg-white p-4 lg:sticky lg:top-8" style={{ borderColor: "var(--cg-border)" }}>
+            <p className="text-center" style={{ fontSize: "0.875rem", color: "var(--cg-ink)", opacity: 0.6 }}>
               Question Navigator
             </p>
             <div className="mt-3 flex flex-wrap justify-center gap-2">

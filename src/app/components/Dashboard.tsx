@@ -28,21 +28,25 @@ import {
   TbHomeCheck,
   TbCalendarTime,
   TbBellRinging,
+  TbSun,
+  TbMoon,
+  TbDeviceDesktop,
 } from "react-icons/tb";
 import { useAuth } from "../../context/AuthContext";
 import { hasSupabaseEnv } from "../../lib/env";
 import { supabase } from "../../lib/supabase";
 import { whatsappLink, whatsappMessages } from "../../lib/whatsapp";
 import { getFirstName } from "../../lib/userDisplay";
+import { getStoredTheme, applyTheme, ThemeMode } from "../../lib/theme";
 import { JambCrestIcon } from "./jamb/JambCrestIcon";
 import { UniportCrestIcon } from "./UniportCrestIcon";
 import { PiWhatsappLogoBold } from "react-icons/pi";
 import { SEO } from "./SEO";
 
 const PRIMARY = "#2F4EA2";
-const INK = "#111827";
-const MUTED = "#6B7280";
-const BORDER = "#BFC3C6";
+const INK = "var(--cg-ink)";
+const MUTED = "var(--cg-muted)";
+const BORDER = "var(--cg-border)";
 
 const aspirantTiles = [
   {
@@ -120,6 +124,12 @@ export function Dashboard() {
   const { profile, logout } = useAuth();
   const navigate = useNavigate();
   const [notificationsOpen, setNotificationsOpen] = useState(false);
+  const [themeMode, setThemeModeState] = useState<ThemeMode>(() => getStoredTheme());
+  const cycleTheme = () => {
+    const next: ThemeMode = themeMode === "system" ? "dark" : themeMode === "dark" ? "light" : "system";
+    applyTheme(next);
+    setThemeModeState(next);
+  };
   const bellRef = useRef<HTMLDivElement>(null);
   const [isFirstLogin, setIsFirstLogin] = useState<boolean | null>(null);
   const [showPromotionModal, setShowPromotionModal] = useState(false);
@@ -182,7 +192,7 @@ export function Dashboard() {
   };
 
   return (
-    <div className="min-h-screen" style={{ backgroundColor: "#F7F8FA" }}>
+    <div className="min-h-screen" style={{ backgroundColor: "var(--cg-bg)" }}>
       <SEO
         title="Dashboard"
         description="Your Campus Guide hub: practice, aspirant services, accommodation and events."
@@ -208,6 +218,22 @@ export function Dashboard() {
                 <span>Switch to Student</span>
               </button>
             )}
+            <button
+              type="button"
+              onClick={cycleTheme}
+              aria-label={`Theme: ${themeMode}`}
+              title={`Theme: ${themeMode === "system" ? "Device" : themeMode === "dark" ? "Dark" : "Light"}`}
+              className="flex h-8 w-8 sm:h-9 sm:w-9 items-center justify-center rounded-lg border bg-white transition-colors duration-150 hover:border-[#2F4EA2] cursor-pointer"
+              style={{ borderColor: BORDER }}
+            >
+              {themeMode === "dark" ? (
+                <TbMoon size={17} color={INK} />
+              ) : themeMode === "light" ? (
+                <TbSun size={17} color={INK} />
+              ) : (
+                <TbDeviceDesktop size={17} color={INK} />
+              )}
+            </button>
             <div className="relative" ref={bellRef}>
               <button
                 onClick={() => setNotificationsOpen((open) => !open)}
@@ -246,7 +272,7 @@ export function Dashboard() {
               className="flex flex-col items-start gap-3 rounded-xl border bg-white p-4 sm:p-6 transition-colors duration-150 hover:border-[#2F4EA2]"
               style={{ borderColor: BORDER }}
             >
-              <span className="flex h-12 w-12 sm:h-16 sm:w-16 items-center justify-center rounded-xl lg:h-20 lg:w-20 shrink-0" style={{ backgroundColor: "#EEF2FC" }}>
+              <span className="flex h-12 w-12 sm:h-16 sm:w-16 items-center justify-center rounded-xl lg:h-20 lg:w-20 shrink-0" style={{ backgroundColor: "var(--cg-accent-soft)" }}>
                 {tile.icon}
               </span>
               <div>
@@ -318,7 +344,7 @@ export function Dashboard() {
                   Make sure you have confirmed your admission before switching.
                 </p>
 
-                <div className="mt-6 rounded-xl border p-4" style={{ borderColor: "#D1D9F0", backgroundColor: "#EEF2FC" }}>
+                <div className="mt-6 rounded-xl border p-4" style={{ borderColor: "var(--cg-border)", backgroundColor: "var(--cg-accent-soft)" }}>
                   <p className="text-sm font-semibold" style={{ color: INK }}>
                     Before you switch, please confirm:
                   </p>

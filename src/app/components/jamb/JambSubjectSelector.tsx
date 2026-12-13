@@ -243,7 +243,7 @@ export function JambSubjectSelector({
                   }
                 }}
                 placeholder="Search course..."
-                className="w-full h-11 px-3.5 pr-10 rounded-lg border border-gray-300 bg-gray-50 text-xs font-semibold text-[#111827] focus:outline-none focus:border-[#2F4EA2] focus:bg-white transition-colors duration-150"
+                className="w-full h-11 px-3.5 pr-10 rounded-lg border border-gray-300 bg-gray-50 text-xs font-semibold text-[#111827] outline-none focus-visible:ring-2 focus-visible:ring-[#2F4EA2]/50 focus:border-[#2F4EA2] focus:bg-white transition-colors duration-150"
               />
               <button
                 type="button"

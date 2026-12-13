@@ -32,14 +32,14 @@ function renderFormattedQuestion(text: string): JSX.Element {
       {parts.map((part, index) => {
         if (part.startsWith("**") && part.endsWith("**")) {
           return (
-            <strong key={index} style={{ fontWeight: 700, color: "#2F4EA2" }}>
+            <strong key={index} style={{ fontWeight: 700, color: "var(--cg-accent-text)" }}>
               {part.slice(2, -2)}
             </strong>
           );
         }
         if (part.startsWith("__") && part.endsWith("__")) {
           return (
-            <u key={index} style={{ textDecoration: "underline", color: "#2F4EA2" }}>
+            <u key={index} style={{ textDecoration: "underline", color: "var(--cg-accent-text)" }}>
               {part.slice(2, -2)}
             </u>
           );

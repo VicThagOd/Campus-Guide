@@ -26,9 +26,9 @@ import { PublicShell } from "./PublicShell";
 import { whatsappLink, whatsappMessages } from "../../lib/whatsapp";
 
 const PRIMARY = "#2F4EA2";
-const INK = "#111827";
-const MUTED = "#6B7280";
-const BORDER = "#BFC3C6";
+const INK = "var(--cg-ink)";
+const MUTED = "var(--cg-muted)";
+const BORDER = "var(--cg-border)";
 const SECTION_BG = "#F7F8FA";
 const ACCENT = "#F5B942";
 
@@ -194,7 +194,7 @@ export function FreshersHub() {
         <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
           {stages.map((stage) => (
             <div key={stage.title} className="rounded-xl border bg-white p-6" style={{ borderColor: BORDER }}>
-              <div className="mb-4 flex h-12 w-12 items-center justify-center rounded-lg" style={{ backgroundColor: "#EEF2FC" }}>
+              <div className="mb-4 flex h-12 w-12 items-center justify-center rounded-lg" style={{ backgroundColor: "var(--cg-accent-soft)" }}>
                 {stage.icon}
               </div>
               <h2 className="text-base font-bold tracking-tight" style={{ color: INK }}>

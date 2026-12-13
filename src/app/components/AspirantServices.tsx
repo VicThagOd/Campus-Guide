@@ -35,9 +35,9 @@ import { PublicShell } from "./PublicShell";
 import { whatsappLink, whatsappMessages } from "../../lib/whatsapp";
 
 const PRIMARY = "#2F4EA2";
-const INK = "#111827";
-const MUTED = "#6B7280";
-const BORDER = "#BFC3C6";
+const INK = "var(--cg-ink)";
+const MUTED = "var(--cg-muted)";
+const BORDER = "var(--cg-border)";
 const SECTION_BG = "#F7F8FA";
 
 const jambServices = [
@@ -190,7 +190,7 @@ export function AspirantServices() {
       <div className="mx-auto max-w-5xl space-y-16 px-4 py-16">
         <section>
           <div className="mb-8 flex items-center gap-3">
-            <span className="flex h-11 w-11 items-center justify-center rounded-lg" style={{ backgroundColor: "#EEF2FC" }}>
+            <span className="flex h-11 w-11 items-center justify-center rounded-lg" style={{ backgroundColor: "var(--cg-accent-soft)" }}>
               <TbTargetArrow size={24} color={PRIMARY} />
             </span>
             <div>
@@ -209,7 +209,7 @@ export function AspirantServices() {
                 className="flex items-start gap-4 rounded-xl border bg-white p-5 transition-colors duration-150 hover:border-[#2F4EA2]"
                 style={{ borderColor: BORDER }}
               >
-                <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-lg" style={{ backgroundColor: "#EEF2FC" }}>
+                <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-lg" style={{ backgroundColor: "var(--cg-accent-soft)" }}>
                   {service.icon}
                 </span>
                 <div>
@@ -227,7 +227,7 @@ export function AspirantServices() {
 
         <section>
           <div className="mb-8 flex items-center gap-3">
-            <span className="flex h-11 w-11 items-center justify-center rounded-lg" style={{ backgroundColor: "#EEF2FC" }}>
+            <span className="flex h-11 w-11 items-center justify-center rounded-lg" style={{ backgroundColor: "var(--cg-accent-soft)" }}>
               <TbFileCheck size={24} color={PRIMARY} />
             </span>
             <div>
@@ -246,7 +246,7 @@ export function AspirantServices() {
                 className="flex items-start gap-4 rounded-xl border bg-white p-5 transition-colors duration-150 hover:border-[#2F4EA2]"
                 style={{ borderColor: BORDER }}
               >
-                <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-lg" style={{ backgroundColor: "#EEF2FC" }}>
+                <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-lg" style={{ backgroundColor: "var(--cg-accent-soft)" }}>
                   {service.icon}
                 </span>
                 <div>
@@ -268,7 +268,7 @@ export function AspirantServices() {
 
         <section>
           <div className="mb-8 flex items-center gap-3">
-            <span className="flex h-11 w-11 items-center justify-center rounded-lg" style={{ backgroundColor: "#EEF2FC" }}>
+            <span className="flex h-11 w-11 items-center justify-center rounded-lg" style={{ backgroundColor: "var(--cg-accent-soft)" }}>
               <TbHelpCircle size={24} color={PRIMARY} />
             </span>
             <h2 className="text-2xl font-bold tracking-tight" style={{ color: INK }}>
@@ -279,7 +279,7 @@ export function AspirantServices() {
             {guideCards.map((card) => (
               <div key={card.title} className="rounded-xl border bg-white p-6" style={{ borderColor: BORDER }}>
                 <div className="mb-4 flex items-center gap-3">
-                  <span className="flex h-10 w-10 items-center justify-center rounded-lg" style={{ backgroundColor: "#EEF2FC" }}>
+                  <span className="flex h-10 w-10 items-center justify-center rounded-lg" style={{ backgroundColor: "var(--cg-accent-soft)" }}>
                     {card.icon}
                   </span>
                   <h3 className="text-lg font-bold tracking-tight" style={{ color: INK }}>
@@ -301,7 +301,7 @@ export function AspirantServices() {
 
         <section>
           <div className="mb-8 flex items-center gap-3">
-            <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl" style={{ backgroundColor: "#EEF2FC" }}>
+            <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl" style={{ backgroundColor: "var(--cg-accent-soft)" }}>
               <TbHelpCircle size={24} color={PRIMARY} />
             </span>
             <h2 className="text-2xl font-bold tracking-tight" style={{ color: INK }}>
@@ -313,7 +313,7 @@ export function AspirantServices() {
 
         <section
           className="rounded-2xl border p-8 md:p-10"
-          style={{ borderColor: "#D1D9F0", backgroundColor: "#EEF2FC" }}
+          style={{ borderColor: "var(--cg-border)", backgroundColor: "var(--cg-accent-soft)" }}
         >
           <div className="flex flex-col items-center gap-6 text-center md:flex-row md:justify-between md:text-left">
             <div>

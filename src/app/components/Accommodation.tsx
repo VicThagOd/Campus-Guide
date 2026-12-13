@@ -41,9 +41,9 @@ export interface AccommodationRow {
 }
 
 const PRIMARY = "#2F4EA2";
-const INK = "#111827";
-const MUTED = "#6B7280";
-const BORDER = "#BFC3C6";
+const INK = "var(--cg-ink)";
+const MUTED = "var(--cg-muted)";
+const BORDER = "var(--cg-border)";
 const SECTION_BG = "#F7F8FA";
 
 export function formatPrice(price: number | null): string {
@@ -106,12 +106,12 @@ export function Accommodation() {
         {listings === null ? (
           <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
             {[1, 2, 3, 4, 5, 6].map((i) => (
-              <div key={i} className="h-80 rounded-xl border" style={{ borderColor: BORDER, backgroundColor: "#ECEEF1" }} />
+              <div key={i} className="h-80 rounded-xl border" style={{ borderColor: BORDER, backgroundColor: "var(--cg-surface-2)" }} />
             ))}
           </div>
         ) : listings.length === 0 ? (
           <div className="rounded-2xl border bg-white px-6 py-20 text-center" style={{ borderColor: BORDER }}>
-            <span className="mx-auto mb-5 flex h-16 w-16 items-center justify-center rounded-full" style={{ backgroundColor: "#EEF2FC" }}>
+            <span className="mx-auto mb-5 flex h-16 w-16 items-center justify-center rounded-full" style={{ backgroundColor: "var(--cg-accent-soft)" }}>
               <TbHomeCheck size={32} color={PRIMARY} />
             </span>
             <h2 className="text-xl font-bold tracking-tight" style={{ color: INK }}>
@@ -201,9 +201,9 @@ export function Accommodation() {
       </div>
 
       <div className="mx-auto max-w-5xl px-4 pb-16">
-        <div className="flex flex-col items-center justify-between gap-4 rounded-2xl border p-6 md:flex-row" style={{ borderColor: "#D1D9F0", backgroundColor: "#EEF2FC" }}>
+        <div className="flex flex-col items-center justify-between gap-4 rounded-2xl border p-6 md:flex-row" style={{ borderColor: "var(--cg-border)", backgroundColor: "var(--cg-accent-soft)" }}>
           <div className="flex items-center gap-3">
-            <span className="flex h-10 w-10 items-center justify-center rounded-lg" style={{ backgroundColor: "#FFFFFF" }}>
+            <span className="flex h-10 w-10 items-center justify-center rounded-lg" style={{ backgroundColor: "var(--cg-surface)" }}>
               <TbWallet size={20} color={PRIMARY} />
             </span>
             <div>

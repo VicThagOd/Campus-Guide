@@ -3,8 +3,8 @@ import { ArrowLeft01Icon } from "hugeicons-react";
 import { SEO } from "./SEO";
 
 const PRIMARY = "#2F4EA2";
-const INK = "#111827";
-const MUTED = "#6B7280";
+const INK = "var(--cg-ink)";
+const MUTED = "var(--cg-muted)";
 
 export function NotFound() {
   return (
@@ -25,7 +25,7 @@ export function NotFound() {
         <Link
           to="/dashboard"
           className="inline-flex items-center gap-2 rounded-lg px-6 py-3 font-semibold transition-opacity duration-150 hover:opacity-90"
-          style={{ backgroundColor: "#FFFFFF", color: PRIMARY }}
+          style={{ backgroundColor: "var(--cg-surface)", color: PRIMARY }}
         >
           <ArrowLeft01Icon size={18} />
           Back to Dashboard

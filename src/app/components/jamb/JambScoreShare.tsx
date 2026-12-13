@@ -181,45 +181,21 @@ export function JambScoreShare() {
   };
 
   const handleNativeShare = async () => {
-    const message = `I scored ${shareData.score} / ${shareData.maxScore} (${shareData.accuracy}% accuracy) on my Campus Guide JAMB mock (${shareData.course})!`;
     const file = await renderScoreCardFile();
     if (file && navigator.share && (!navigator.canShare || navigator.canShare({ files: [file] }))) {
       try {
-        await navigator.share({
-          files: [file],
-          title: "Campus Guide UTME Mock Score",
-          text: message,
-        });
+        await navigator.share({ files: [file] });
         return;
       } catch {
         // user cancelled or browser fell back
       }
     }
-    handleDownloadGraphic();
     handleOpenWhatsApp();
   };
 
-  const handleOpenWhatsApp = async () => {
-    const message = `I scored ${shareData.score} / ${shareData.maxScore} (${shareData.accuracy}% accuracy) on my Campus Guide JAMB mock (${shareData.course})!`;
-    const file = await renderScoreCardFile();
-    if (file && navigator.share && navigator.canShare && navigator.canShare({ files: [file] })) {
-      try {
-        await navigator.share({
-          files: [file],
-          title: "Campus Guide UTME Mock Score",
-          text: message,
-        });
-        return;
-      } catch {
-        // fall through to download + WhatsApp group
-      }
-    }
+  const handleOpenWhatsApp = () => {
     handleDownloadGraphic();
-    window.open(
-      CAMPUS_GUIDE_WHATSAPP_GROUP_URL || `https://wa.me/?text=${encodeURIComponent(`${message}\n${shareUrl}`)}`,
-      "_blank",
-      "noopener,noreferrer"
-    );
+    window.open(CAMPUS_GUIDE_WHATSAPP_GROUP_URL, "_blank", "noopener,noreferrer");
   };
 
   const handleCopyLink = async () => {
@@ -347,14 +323,24 @@ export function JambScoreShare() {
             </div>
           )}
 
-          {/* Share CTA */}
-          <button
-            type="button"
-            onClick={() => void handleNativeShare()}
-            className="w-full min-h-[52px] rounded-xl bg-[#2F4EA2] hover:bg-blue-800 text-white font-bold text-sm flex items-center justify-center gap-2.5 cursor-pointer transition-colors"
-          >
-            <span>Share</span>
-          </button>
+          {/* Share CTAs */}
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+            <button
+              type="button"
+              onClick={handleOpenWhatsApp}
+              className="w-full min-h-[52px] rounded-xl bg-[#25D366] hover:bg-emerald-600 text-white font-bold text-sm flex items-center justify-center gap-2 cursor-pointer transition-colors"
+            >
+              <PiWhatsappLogoBold className="w-5 h-5 shrink-0" />
+              <span>Share to WhatsApp Group</span>
+            </button>
+            <button
+              type="button"
+              onClick={() => void handleNativeShare()}
+              className="w-full min-h-[52px] rounded-xl bg-[#2F4EA2] hover:bg-blue-800 text-white font-bold text-sm flex items-center justify-center gap-2 cursor-pointer transition-colors"
+            >
+              <span>Share Image</span>
+            </button>
+          </div>
         </div>
       </main>
 

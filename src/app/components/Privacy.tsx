@@ -79,8 +79,8 @@ export function Privacy() {
             Under NDPA 2023, you may request access to your data, correct inaccurate profile details, opt out of
             optional emails/push alerts, or request permanent deletion of your account and associated records at any
             time by emailing{" "}
-            <a href="mailto:ehreekig@gmail.com" className="text-[#2F4EA2] underline">
-              ehreekig@gmail.com
+            <a href="mailto:talktocampusguide@gmail.com" className="text-[#2F4EA2] underline">
+              talktocampusguide@gmail.com
             </a>
             .
           </p>
@@ -91,8 +91,8 @@ export function Privacy() {
           <p className="text-[#5C5C57]">
             Updates to this Privacy Policy will be posted on this page with a revised effective date. For privacy
             questions, email{" "}
-            <a href="mailto:ehreekig@gmail.com" className="text-[#2F4EA2] underline">
-              ehreekig@gmail.com
+            <a href="mailto:talktocampusguide@gmail.com" className="text-[#2F4EA2] underline">
+              talktocampusguide@gmail.com
             </a>{" "}
             or message us on WhatsApp at +234 810 903 0024.
           </p>

@@ -18,9 +18,9 @@ import { useAuth } from "../../context/AuthContext";
 import { initializeFlutterwavePayment } from "../lib/flutterwavePayment";
 
 const PRIMARY = "#2F4EA2";
-const INK = "#111827";
-const MUTED = "#6B7280";
-const BORDER = "#BFC3C6";
+const INK = "var(--cg-ink)";
+const MUTED = "var(--cg-muted)";
+const BORDER = "var(--cg-border)";
 const SECTION_BG = "#F7F8FA";
 
 interface InspectionPayment {
@@ -249,7 +249,7 @@ export function AccommodationDetail() {
         </div>
       ) : (
         <div className="mx-auto max-w-4xl px-4 py-10">
-          <div className="h-96 rounded-2xl border" style={{ borderColor: BORDER, backgroundColor: "#ECEEF1" }} />
+          <div className="h-96 rounded-2xl border" style={{ borderColor: BORDER, backgroundColor: "var(--cg-surface-2)" }} />
         </div>
       )}
 

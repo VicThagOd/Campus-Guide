@@ -21,6 +21,7 @@ export function applyTheme(mode: ThemeMode): void {
   const isDark = mode === "dark" || (mode === "system" && prefersDark);
   document.documentElement.classList.toggle("dark", isDark);
   document.documentElement.dataset.theme = isDark ? "dark" : "light";
+  document.documentElement.style.colorScheme = isDark ? "dark" : "light";
 }
 
 export function initTheme(): void {

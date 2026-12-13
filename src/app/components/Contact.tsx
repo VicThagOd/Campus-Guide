@@ -22,10 +22,10 @@ export function Contact() {
           <BackButton to={backTarget} label={backLabel} />
         </div>
         <div className="text-center mb-12">
-          <h1 className="mb-4" style={{ fontSize: '2rem', fontWeight: 600, color: '#2F4EA2' }}>
+          <h1 className="mb-4" style={{ fontSize: '2rem', fontWeight: 600, color: "var(--cg-accent-text)" }}>
             Contact Us
           </h1>
-          <p style={{ fontSize: '1.125rem', color: '#000000', opacity: 0.7 }}>
+          <p style={{ fontSize: '1.125rem', color: "var(--cg-ink)", opacity: 0.7 }}>
             Get in touch with us through any of these channels
           </p>
         </div>
@@ -35,15 +35,15 @@ export function Contact() {
             <div className="flex items-start gap-3">
               <Mail01Icon size={22} color="#2F4EA2" className="mt-0.5 shrink-0" />
               <div>
-                <h3 className="mb-2" style={{ fontSize: '1.125rem', fontWeight: 600, color: '#000000' }}>
+                <h3 className="mb-2" style={{ fontSize: '1.125rem', fontWeight: 600, color: "var(--cg-ink)" }}>
                   Email
                 </h3>
                 <a
-                  href="mailto:ehreekig@gmail.com"
+                  href="mailto:talktocampusguide@gmail.com"
                   className="hover:opacity-70 transition-opacity"
-                  style={{ color: '#2F4EA2' }}
+                  style={{ color: "var(--cg-accent-text)" }}
                 >
-                  ehreekig@gmail.com
+                  talktocampusguide@gmail.com
                 </a>
               </div>
             </div>
@@ -53,20 +53,20 @@ export function Contact() {
             <div className="flex items-start gap-3">
               <CallIcon size={22} color="#2F4EA2" className="mt-0.5 shrink-0" />
               <div>
-                <h3 className="mb-2" style={{ fontSize: '1.125rem', fontWeight: 600, color: '#000000' }}>
+                <h3 className="mb-2" style={{ fontSize: '1.125rem', fontWeight: 600, color: "var(--cg-ink)" }}>
                   Phone
                 </h3>
                 <a
                   href="tel:+2348109030024"
                   className="hover:opacity-70 transition-opacity block"
-                  style={{ color: '#2F4EA2' }}
+                  style={{ color: "var(--cg-accent-text)" }}
                 >
                   +234 810 903 0024
                 </a>
                 <a
                   href="tel:+2349155856826"
                   className="hover:opacity-70 transition-opacity block text-xs mt-1"
-                  style={{ color: '#6B7280' }}
+                  style={{ color: "var(--cg-muted)" }}
                 >
                   Alt: +234 915 585 6826
                 </a>
@@ -78,10 +78,10 @@ export function Contact() {
             <div className="flex items-start gap-3">
               <Location01Icon size={22} color="#2F4EA2" className="mt-0.5 shrink-0" />
               <div>
-                <h3 className="mb-2" style={{ fontSize: '1.125rem', fontWeight: 600, color: '#000000' }}>
+                <h3 className="mb-2" style={{ fontSize: '1.125rem', fontWeight: 600, color: "var(--cg-ink)" }}>
                   Address
                 </h3>
-                <p style={{ color: '#000000', opacity: 0.7 }}>
+                <p style={{ color: "var(--cg-ink)", opacity: 0.7 }}>
                   University of  Port Harcourt, Choba, Rivers State, Nigeria
                 </p>
               </div>
@@ -92,7 +92,7 @@ export function Contact() {
             <div className="flex items-start gap-3">
               <SiWhatsapp size={22} color="#25D366" className="mt-0.5 shrink-0" />
               <div>
-                <h3 className="mb-2" style={{ fontSize: '1.125rem', fontWeight: 600, color: '#000000' }}>
+                <h3 className="mb-2" style={{ fontSize: '1.125rem', fontWeight: 600, color: "var(--cg-ink)" }}>
                   WhatsApp
                 </h3>
                 <a
@@ -110,7 +110,7 @@ export function Contact() {
         </div>
 
         <div className="bg-white rounded-lg p-8 border mb-12">
-          <h2 className="mb-8 text-center" style={{ fontSize: '1.5rem', fontWeight: 600, color: '#000000' }}>
+          <h2 className="mb-8 text-center" style={{ fontSize: '1.5rem', fontWeight: 600, color: "var(--cg-ink)" }}>
             Follow Us on Social Media
           </h2>
           <div className="flex flex-wrap items-center justify-center gap-12 sm:gap-20">
@@ -121,7 +121,7 @@ export function Contact() {
               className="flex flex-col items-center gap-2 hover:opacity-70 transition-opacity"
             >
               <SiWhatsapp size={28} color="#25D366" />
-              <span style={{ color: '#000000', fontWeight: 500 }}>WhatsApp Channel</span>
+              <span style={{ color: "var(--cg-ink)", fontWeight: 500 }}>WhatsApp Channel</span>
             </a>
 
             <a
@@ -131,7 +131,7 @@ export function Contact() {
               className="flex flex-col items-center gap-2 hover:opacity-70 transition-opacity"
             >
               <SiFacebook size={28} color="#1877F2" />
-              <span style={{ color: '#000000', fontWeight: 500 }}>Facebook</span>
+              <span style={{ color: "var(--cg-ink)", fontWeight: 500 }}>Facebook</span>
             </a>
 
             <a
@@ -141,7 +141,7 @@ export function Contact() {
               className="flex flex-col items-center gap-2 hover:opacity-70 transition-opacity"
             >
               <SiTiktok size={28} color="#000000" />
-              <span style={{ color: '#000000', fontWeight: 500 }}>TikTok</span>
+              <span style={{ color: "var(--cg-ink)", fontWeight: 500 }}>TikTok</span>
             </a>
           </div>
         </div>

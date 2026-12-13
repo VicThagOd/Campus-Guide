@@ -48,8 +48,8 @@ export function ResetPassword() {
         ) : ready ? (
           <form onSubmit={handleSubmit} className="mt-6 space-y-4">
             {error && <div className="rounded-lg bg-red-50 p-3 text-sm text-red-700">{error}</div>}
-            <input type="password" autoComplete="new-password" value={password} onChange={(event) => setPassword(event.target.value)} placeholder="New password" className="w-full rounded-xl border border-slate-300 px-4 py-3 text-slate-950 outline-none focus:border-[#2F4EA2]" required />
-            <input type="password" autoComplete="new-password" value={confirmPassword} onChange={(event) => setConfirmPassword(event.target.value)} placeholder="Confirm new password" className="w-full rounded-xl border border-slate-300 px-4 py-3 text-slate-950 outline-none focus:border-[#2F4EA2]" required />
+            <input type="password" autoComplete="new-password" value={password} onChange={(event) => setPassword(event.target.value)} placeholder="New password" className="w-full rounded-xl border border-slate-300 px-4 py-3 text-slate-950 outline-none focus-visible:ring-2 focus-visible:ring-[#2F4EA2]/50 focus:border-[#2F4EA2]" required />
+            <input type="password" autoComplete="new-password" value={confirmPassword} onChange={(event) => setConfirmPassword(event.target.value)} placeholder="Confirm new password" className="w-full rounded-xl border border-slate-300 px-4 py-3 text-slate-950 outline-none focus-visible:ring-2 focus-visible:ring-[#2F4EA2]/50 focus:border-[#2F4EA2]" required />
             <button disabled={saving} className="flex w-full items-center justify-center gap-2 rounded-xl bg-[#2F4EA2] py-3 font-semibold text-white disabled:opacity-60">
               {saving && <Loading01Icon size={18} className="animate-spin" />}
               {saving ? 'Updating...' : 'Update Password'}

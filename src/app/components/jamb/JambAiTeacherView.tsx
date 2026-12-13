@@ -670,9 +670,11 @@ export function JambAiTeacherView({
         effectiveQuery
       );
     const safeContextQuestion = initialReviewQuestion && !isGreetingOrAck ? initialReviewQuestion : null;
-    const reqSubject = isGreetingOrAck ? "" : SUBJECT_DISPLAY_NAMES[selectedSubjectSlug] || selectedSubjectSlug;
-    const reqTopic = isGreetingOrAck ? "" : selectedTopic;
-    const replyTag = isGreetingOrAck ? undefined : SUBJECT_DISPLAY_NAMES[selectedSubjectSlug];
+    const reqSubject = safeContextQuestion
+      ? String(safeContextQuestion.subject || SUBJECT_DISPLAY_NAMES[selectedSubjectSlug] || selectedSubjectSlug)
+      : "";
+    const reqTopic = "";
+    const replyTag = safeContextQuestion ? reqSubject : undefined;
     const imagePayload = currentImage
       ? { mimeType: currentImage.mimeType, data: currentImage.data }
       : null;
@@ -830,7 +832,7 @@ export function JambAiTeacherView({
             id="tammy-subject-select"
             value={allowedSubjects.includes(selectedSubjectSlug) ? selectedSubjectSlug : allowedSubjects[0]}
             onChange={(e) => setSelectedSubjectSlug(e.target.value)}
-            className="w-full h-11 px-3 rounded-lg border border-gray-300 bg-white text-xs font-semibold text-[#111827] focus:outline-none focus:border-[#2F4EA2]"
+            className="w-full h-11 px-3 rounded-lg border border-gray-300 bg-white text-xs font-semibold text-[#111827] outline-none focus-visible:ring-2 focus-visible:ring-[#2F4EA2]/50 focus:border-[#2F4EA2]"
           >
             {allowedSubjects.map((slug) => (
               <option key={slug} value={slug}>
@@ -858,7 +860,7 @@ export function JambAiTeacherView({
                 id="tammy-topic-select"
                 value={selectedTopic}
                 onChange={(e) => setSelectedTopic(e.target.value)}
-                className="w-full h-11 px-3 rounded-lg border border-gray-300 bg-white text-xs font-semibold text-[#111827] focus:outline-none focus:border-[#2F4EA2]"
+                className="w-full h-11 px-3 rounded-lg border border-gray-300 bg-white text-xs font-semibold text-[#111827] outline-none focus-visible:ring-2 focus-visible:ring-[#2F4EA2]/50 focus:border-[#2F4EA2]"
               >
                 {topicOptions.map((t) => (
                   <option key={t.name} value={t.name}>
@@ -880,7 +882,7 @@ export function JambAiTeacherView({
                   id="tammy-year-select"
                   value={selectedYear}
                   onChange={(e) => setSelectedYear(Number(e.target.value))}
-                  className="w-full h-11 px-3 rounded-lg border border-gray-300 bg-white text-xs font-semibold text-[#111827] focus:outline-none focus:border-[#2F4EA2] tabular-nums"
+                  className="w-full h-11 px-3 rounded-lg border border-gray-300 bg-white text-xs font-semibold text-[#111827] outline-none focus-visible:ring-2 focus-visible:ring-[#2F4EA2]/50 focus:border-[#2F4EA2] tabular-nums"
                 >
                   {availableYears.map((yr) => (
                     <option key={yr} value={yr}>
@@ -898,7 +900,7 @@ export function JambAiTeacherView({
                   id="tammy-year-topic-select"
                   value={selectedYearTopic}
                   onChange={(e) => setSelectedYearTopic(e.target.value)}
-                  className="w-full h-11 px-3 rounded-lg border border-gray-300 bg-white text-xs font-semibold text-[#111827] focus:outline-none focus:border-[#2F4EA2]"
+                  className="w-full h-11 px-3 rounded-lg border border-gray-300 bg-white text-xs font-semibold text-[#111827] outline-none focus-visible:ring-2 focus-visible:ring-[#2F4EA2]/50 focus:border-[#2F4EA2]"
                 >
                   <option value="all">All Topics ({yearQuestionsAll.length})</option>
                   {yearTopicOptions.map((t) => (
@@ -920,7 +922,7 @@ export function JambAiTeacherView({
                 value={selectedPastQuestionId}
                 onChange={(e) => setSelectedPastQuestionId(e.target.value)}
                 disabled={filteredPastQuestions.length === 0}
-                className="w-full h-11 px-3 rounded-lg border border-gray-300 bg-white text-xs font-semibold text-[#111827] focus:outline-none focus:border-[#2F4EA2] disabled:bg-gray-100 disabled:text-gray-500"
+                className="w-full h-11 px-3 rounded-lg border border-gray-300 bg-white text-xs font-semibold text-[#111827] outline-none focus-visible:ring-2 focus-visible:ring-[#2F4EA2]/50 focus:border-[#2F4EA2] disabled:bg-gray-100 disabled:text-gray-500"
               >
                 {filteredPastQuestions.length === 0 ? (
                   <option value="">No questions for {selectedYear}</option>
@@ -997,28 +999,32 @@ export function JambAiTeacherView({
               </button>
             ) : null}
 
-            <div className="w-7 h-7 rounded-full bg-[#2F4EA2] flex items-center justify-center shrink-0">
-              <div className="w-3 h-3 rounded-full bg-white/90" />
+            <div className="w-8 h-8 rounded-lg bg-[#2F4EA2] text-white flex items-center justify-center shrink-0">
+              <svg
+                className="w-5 h-5"
+                viewBox="1.5 4.5 21 16"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth={1.9}
+                strokeLinecap="round"
+                strokeLinejoin="round"
+              >
+                <rect x="4" y="6" width="15.5" height="10.5" rx="4.2" />
+                <path d="M2.5 10v2.5M21 10v2.5" />
+                <rect x="8.2" y="9.2" width="2.1" height="2.1" rx="0.5" fill="currentColor" stroke="none" />
+                <rect x="13.2" y="9.2" width="2.1" height="2.1" rx="0.5" fill="currentColor" stroke="none" />
+                <path d="M9.8 13.8h3.9" />
+                <path
+                  d="M19.2 14.5l.75 1.9 1.9.75-1.9.75-.75 1.9-.75-1.9-1.9-.75 1.9-.75z"
+                  fill="currentColor"
+                  stroke="none"
+                />
+              </svg>
             </div>
             <h2 className="text-sm font-bold text-[#111827] tracking-tight">Tammy</h2>
           </div>
 
           <div className="flex items-center gap-1">
-            <button
-              type="button"
-              onClick={() => setShowDashboard(true)}
-              aria-label="Syllabus and Past Questions"
-              title="Syllabus & Past Questions"
-              className="w-9 h-9 rounded-lg text-gray-500 hover:text-[#111827] hover:bg-gray-100 flex items-center justify-center transition-colors cursor-pointer"
-            >
-              <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
-                <rect x="4" y="4" width="6" height="6" rx="1" />
-                <rect x="14" y="4" width="6" height="6" rx="1" />
-                <rect x="4" y="14" width="6" height="6" rx="1" />
-                <rect x="14" y="14" width="6" height="6" rx="1" />
-              </svg>
-            </button>
-
             <button
               type="button"
               title="New Chat"
@@ -1046,8 +1052,27 @@ export function JambAiTeacherView({
         <div className="flex-1 overflow-y-auto px-4 sm:px-6 py-5 bg-white">
           {isWelcomeState ? (
             <div className="h-full flex flex-col items-center justify-center text-center max-w-md mx-auto space-y-5">
-              <div className="w-14 h-14 rounded-full bg-[#2F4EA2] flex items-center justify-center ring-8 ring-[#EEF2FC]">
-                <div className="w-6 h-6 rounded-full bg-white/95" />
+              <div className="w-16 h-16 rounded-2xl bg-[#2F4EA2] text-white flex items-center justify-center">
+                <svg
+                  className="w-10 h-10"
+                  viewBox="1.5 4.5 21 16"
+                  fill="none"
+                  stroke="currentColor"
+                  strokeWidth={1.85}
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                >
+                  <rect x="4" y="6" width="15.5" height="10.5" rx="4.2" />
+                  <path d="M2.5 10v2.5M21 10v2.5" />
+                  <rect x="8.2" y="9.2" width="2.1" height="2.1" rx="0.5" fill="currentColor" stroke="none" />
+                  <rect x="13.2" y="9.2" width="2.1" height="2.1" rx="0.5" fill="currentColor" stroke="none" />
+                  <path d="M9.8 13.8h3.9" />
+                  <path
+                    d="M19.2 14.5l.75 1.9 1.9.75-1.9.75-.75 1.9-.75-1.9-1.9-.75 1.9-.75z"
+                    fill="currentColor"
+                    stroke="none"
+                  />
+                </svg>
               </div>
 
               <div className="space-y-1.5">
@@ -1174,7 +1199,7 @@ export function JambAiTeacherView({
                   }
                 }}
                 placeholder={pendingImage ? "Add a note about this image..." : "How can I help?"}
-                className="flex-1 text-xs sm:text-sm text-[#111827] bg-transparent focus:outline-none py-1.5"
+                className="flex-1 text-xs sm:text-sm text-[#111827] bg-transparent outline-none focus-visible:ring-2 focus-visible:ring-[#2F4EA2]/50 py-1.5"
               />
               <button
                 type="button"

@@ -22,6 +22,92 @@ export interface PrescribedTextEntry {
 export const PRESCRIBED_TEXTS: PrescribedTextEntry[] = [
   // ===================== USE OF ENGLISH =====================
   {
+    key: "wounds-to-wings",
+    category: "english",
+    subCategory: "Active UTME Novel",
+    title: "Wounds to Wings",
+    author: "Samuel Adekoya",
+    years: "2026 - 2027",
+    questionCount: 100,
+    synopsis:
+      "Following the sudden death of his father from an asphyxiating seizure, a brilliant young student named Ade faces severe destitution, betrayal, and homelessness under his uncle and aunt. Through graphic design training, loyal mentorship, and medical school, Ade becomes a renowned ophthalmologist who ultimately restores his estranged aunt's sight and reconciles his family.",
+    characters: [
+      "Ade Deji (Protagonist and aspiring ophthalmologist)",
+      "Uncle Deji (Ade's uncle who takes him in after his father's death)",
+      "Mrs Deji (Ade's harsh aunt who later goes blind)",
+      "Simi (Ade's kind-hearted and supportive cousin)",
+      "Mr Fredrick (Ade's wise mentor and school counselor)",
+      "Mr Nagoma (Loyal and philosophical hotel gateman)",
+      "Jerry (Ade's former school friend who turns to armed robbery)",
+      "Mrs Bunmi Akintude (Ade's adoptive mother and benefactor)",
+      "Dr Eze (Skilled ophthalmologist who assists Ade in surgery)",
+    ],
+    themes: [
+      "Resilience and Overcoming Adversity",
+      "Moral Integrity vs Get-Rich-Quick Syndrome",
+      "The Power of Mentorship and Education",
+      "Family Betrayal and Redemption",
+      "Discipline as the Engine of Sustainable Success",
+    ],
+    chapters: [
+      {
+        title: "Chapter 1: Reality Check",
+        summary:
+          "Ade's celebratory trip to the zoo with his father and Uncle Deji turns into tragedy when his father suffers a fatal choking seizure from asphyxia due to laryngospasm. Amidst the hospital waiting room chaos, Ade flashes back to a conversation with his secondary school friend Jerry regarding societal pressures, illicit wealth, and the true meaning of success. Ade's father shares philosophical lessons on discipline, potential, and the parable of Ara and Agbara before the chapter closes on impending grief.",
+      },
+      {
+        title: "Chapter 2: Fragility",
+        summary:
+          "Following his father's sudden death and mortuary deposit, Ade confronts the harsh finality of mortality and prepares to relocate to Uncle Deji's home. He reflects on his ambition to become an ophthalmologist, inspired by an encounter with a talented blind drummer at a company talent hunt. An official autopsy confirms his father's cause of death, and Ade is introduced to his cousins David and Simi.",
+      },
+      {
+        title: "Chapter 3: The Tides",
+        summary:
+          "Ade arrives at Uncle Deji's house, greeted by Mrs Deji and Simi while David is away at university. Sidelined from formal schooling for a year, Ade chooses to learn graphic design from Mr Gideon instead of chasing quick menial wages. After financial betrayal by Mrs Deji, who misrepresents his earnings, Ade is forced into street hawking while Simi secretly supplies him with medical textbooks every Friday.",
+      },
+      {
+        title: "Chapter 4: Reasons and Reality",
+        summary:
+          "Ade visits his counselor Mr Fredrick, who teaches him time management, daily planning, and having reasons bigger than one's reality through the parable of the wounded hunter and the wolf. Upon returning home, Ade is falsely accused of drug dealing when Mrs Deji finds a packet of cocaine in his bag while searching for her missing golden necklace. Driven out by Uncle Deji under threat of police arrest, Ade is left homeless.",
+      },
+      {
+        title: "Chapter 5: Through the Milestone",
+        summary:
+          "Wandering the streets in despair, Ade rests outside The Pathfinder Orphanage where his mother grew up, finding renewed inner strength before running into his old friend Jerry. Jerry takes him to a lavish hideout and reveals he is now an armed robber, attempting to recruit Ade into his syndicate. When Ade refuses, Jerry's armed thugs threaten him at gunpoint before Ade makes a narrow escape into the night.",
+      },
+      {
+        title: "Chapter 6: Gratitude",
+        summary:
+          "Ade wakes up outside a hotel gate and is taken in by the compassionate Hausa gateman, Nagoma Maikasua, who shares food and shelter with him. Nagoma offers deep philosophical insights about human nature, comparing people to books that should not be judged by their covers. Encouraged by Nagoma's mentorship, Ade embraces the discipline of gratitude even in hardship.",
+      },
+      {
+        title: "Chapter 7: The Verdict",
+        summary:
+          "Ade attends a high-profile murder trial involving hotel CEO Mrs Bunmi, where Barrister Otche cross-examines witnesses about a poisoned drink that killed Mrs Clara. During the hearing, Mr Nagoma identifies a witness as a traitor, and Ade spots Mr Dominic - the man he saw leaving the hotel on the night of the murder - sitting in the courtroom. Ade slips out with Nagoma to expose Dominic as the true culprit, triggering a breakthrough in the trial.",
+      },
+      {
+        title: "Chapter 8: The Written Words",
+        summary:
+          "Following the resolution of the murder trial, Mrs Bunmi legally adopts Ade and sponsors his education. Ade enrolls in university to study medicine and surgery, graduates, specializes in ophthalmology, and establishes a respected private eye hospital. Through Mrs Bunmi's support and his own relentless discipline, Ade transforms his destiny and fulfills his calling.",
+      },
+      {
+        title: "Chapter 9: The Four Letters of 'Love'",
+        summary:
+          "Now an accomplished doctor and hospital founder, Ade embarks on a charitable prison outreach with Mrs Bunmi and Mr Nagoma. During the drive, they discuss marriage preparation, singlehood, and the difference between true love and infatuation. Stuck in traffic along the way, Ade unexpectedly spots his cousin Simi hawking drinks on the street.",
+      },
+      {
+        title: "Chapter 10: The Cost of Freedom",
+        summary:
+          "Inside the prison yard under Officer Otche and Officer Duke, Ade visits inmates and counsels an addicted prisoner named Jimmy on replacing destructive habits with positive discipline. Touring the high-risk wing, Ade and his family are shocked to find an incapacitated, bullet-wounded, and remorseful Jerry imprisoned for armed robbery. Jerry breaks down in tears over his wasted choices as Ade departs with a heavy heart.",
+      },
+      {
+        title: "Chapter 11: Collision",
+        summary:
+          "Simi leads Dr Ade to her home to examine Mrs Deji, who has gone completely blind in both eyes due to surgical malpractice and untreated retinal detachment. Assisted by Dr Eze, Ade performs a delicate retinal reattachment surgery at his hospital, restoring Mrs Deji's sight. Uncle Deji and Mrs Deji beg for forgiveness, and Ade extends unconditional pardon, bringing full reconciliation and closure.",
+      },
+    ],
+  },
+  {
     key: "lekki-headmaster",
     category: "english",
     subCategory: "Active UTME Novel",
@@ -608,7 +694,7 @@ export function JambPrescribedTexts({ onBack, onStartDrill, isLaunching = false 
             id="prescribed-text-select"
             value={current.key}
             onChange={(e) => setSelectedKey(e.target.value)}
-            className="w-full h-11 px-3.5 rounded-xl border border-gray-300 bg-white text-sm font-bold text-[#111827] focus:outline-none focus:border-[#2F4EA2] cursor-pointer"
+            className="w-full h-11 px-3.5 rounded-xl border border-gray-300 bg-white text-sm font-bold text-[#111827] outline-none focus-visible:ring-2 focus-visible:ring-[#2F4EA2]/50 focus:border-[#2F4EA2] cursor-pointer"
           >
             {filteredTexts.map((book) => (
               <option key={book.key} value={book.key}>

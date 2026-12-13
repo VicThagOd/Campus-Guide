@@ -170,13 +170,13 @@ export function OrganizerDashboard() {
     <PublicShell backTo="/events" backLabel="Back to events">
       <SEO title="Event Organizer Dashboard" description="Monitor event sales, ticket tiers, gate passes, and check-ins." />
       <div className="mx-auto max-w-6xl px-4 py-8 space-y-6">
-        <div className="rounded-2xl border bg-white p-6" style={{ borderColor: "#BFC3C6" }}>
+        <div className="rounded-2xl border bg-white p-6" style={{ borderColor: "var(--cg-border)" }}>
               <div className="flex flex-col gap-4 md:flex-row md:items-end md:justify-between">
                 <div>
-                  <h1 className="text-3xl font-bold tracking-tight" style={{ color: "#111827" }}>
+                  <h1 className="text-3xl font-bold tracking-tight" style={{ color: "var(--cg-ink)" }}>
                     Sales transparency & ticket verification
                   </h1>
-                  <p className="mt-2 max-w-2xl text-sm" style={{ color: "#6B7280" }}>
+                  <p className="mt-2 max-w-2xl text-sm" style={{ color: "var(--cg-muted)" }}>
                     Enter your organizer code to monitor ticket revenue, verify attendee passes at the gate, and check in students live.
                   </p>
                 </div>
@@ -185,8 +185,8 @@ export function OrganizerDashboard() {
                     value={code}
                     onChange={(e) => setCode(e.target.value.toUpperCase())}
                     placeholder="Organizer code"
-                    className="w-56 rounded-lg border px-4 py-2 text-sm outline-none"
-                    style={{ borderColor: "#BFC3C6" }}
+                    className="w-56 rounded-lg border px-4 py-2 text-sm outline-none focus-visible:ring-2 focus-visible:ring-[#2F4EA2]/50"
+                    style={{ borderColor: "var(--cg-border)" }}
                   />
                   <button
                     onClick={saveCode}
@@ -205,14 +205,14 @@ export function OrganizerDashboard() {
             </div>
 
             {loading ? (
-              <div className="flex items-center gap-2 text-sm" style={{ color: "#6B7280" }}>
+              <div className="flex items-center gap-2 text-sm" style={{ color: "var(--cg-muted)" }}>
                 <Loading01Icon className="animate-spin" size={18} /> Loading organizer data...
               </div>
             ) : submittedCode && events.length === 0 ? (
-              <div className="rounded-2xl border bg-white p-8 text-center" style={{ borderColor: "#BFC3C6" }}>
+              <div className="rounded-2xl border bg-white p-8 text-center" style={{ borderColor: "var(--cg-border)" }}>
                 <Ticket01Icon size={36} color="#2F4EA2" className="mx-auto" />
-                <p className="mt-3 font-semibold" style={{ color: "#111827" }}>No event linked to this code</p>
-                <p className="mt-1 text-sm" style={{ color: "#6B7280" }}>
+                <p className="mt-3 font-semibold" style={{ color: "var(--cg-ink)" }}>No event linked to this code</p>
+                <p className="mt-1 text-sm" style={{ color: "var(--cg-muted)" }}>
                   Make sure the event in the admin site has this organizer code saved.
                 </p>
               </div>
@@ -353,7 +353,7 @@ export function OrganizerDashboard() {
                       style={{
                         borderColor: windowFilter === item.key ? "#2F4EA2" : "#BFC3C6",
                         backgroundColor: windowFilter === item.key ? "#EEF2FC" : "#FFFFFF",
-                        color: "#111827",
+                        color: "var(--cg-ink)",
                       }}
                     >
                       {item.label}
@@ -370,22 +370,22 @@ export function OrganizerDashboard() {
                     }, {});
 
                     return (
-                      <section key={event.id} className="rounded-2xl border bg-white p-6" style={{ borderColor: "#BFC3C6" }}>
+                      <section key={event.id} className="rounded-2xl border bg-white p-6" style={{ borderColor: "var(--cg-border)" }}>
                         <div className="flex flex-col gap-4 md:flex-row md:items-start md:justify-between">
                           <div>
-                            <p className="text-xs font-semibold tracking-[0.18em]" style={{ color: "#2F4EA2" }}>
+                            <p className="text-xs font-semibold tracking-[0.18em]" style={{ color: "var(--cg-accent-text)" }}>
                               {event.organizer_name || "ORGANIZER EVENT"}
                             </p>
-                            <h2 className="mt-2 text-2xl font-bold tracking-tight" style={{ color: "#111827" }}>
+                            <h2 className="mt-2 text-2xl font-bold tracking-tight" style={{ color: "var(--cg-ink)" }}>
                               {event.title}
                             </h2>
-                            <p className="mt-2 text-sm" style={{ color: "#6B7280" }}>
+                            <p className="mt-2 text-sm" style={{ color: "var(--cg-muted)" }}>
                               {event.is_paid ? "Paid event" : "Free event"}
                             </p>
                           </div>
-                          <div className="rounded-xl border px-4 py-3" style={{ borderColor: "#D1D9F0", backgroundColor: "#EEF2FC" }}>
-                            <p className="text-xs font-semibold" style={{ color: "#111827" }}>Check-in status</p>
-                            <p className="mt-1 text-sm" style={{ color: "#6B7280" }}>
+                          <div className="rounded-xl border px-4 py-3" style={{ borderColor: "var(--cg-border)", backgroundColor: "var(--cg-accent-soft)" }}>
+                            <p className="text-xs font-semibold" style={{ color: "var(--cg-ink)" }}>Check-in status</p>
+                            <p className="mt-1 text-sm" style={{ color: "var(--cg-muted)" }}>
                               {eventTickets.length ? `${stats.checkedIn} checked in / ${eventTickets.length} sold` : "No tickets sold yet"}
                             </p>
                           </div>
@@ -393,9 +393,9 @@ export function OrganizerDashboard() {
 
                         <div className="mt-6 grid gap-3 md:grid-cols-3">
                           {Object.entries(tiers).map(([tierName, count]) => (
-                            <div key={tierName} className="rounded-xl border p-4" style={{ borderColor: "#BFC3C6" }}>
-                              <p className="text-sm font-semibold" style={{ color: "#111827" }}>{tierName}</p>
-                              <p className="mt-1 text-sm" style={{ color: "#6B7280" }}>{count} ticket{count > 1 ? "s" : ""}</p>
+                            <div key={tierName} className="rounded-xl border p-4" style={{ borderColor: "var(--cg-border)" }}>
+                              <p className="text-sm font-semibold" style={{ color: "var(--cg-ink)" }}>{tierName}</p>
+                              <p className="mt-1 text-sm" style={{ color: "var(--cg-muted)" }}>{count} ticket{count > 1 ? "s" : ""}</p>
                             </div>
                           ))}
                         </div>
@@ -403,7 +403,7 @@ export function OrganizerDashboard() {
                         <div className="mt-6 overflow-x-auto">
                           <table className="w-full text-left text-sm">
                             <thead>
-                              <tr className="border-b" style={{ borderColor: "#E5E7EB" }}>
+                              <tr className="border-b" style={{ borderColor: "var(--cg-border-subtle)" }}>
                                 <th className="py-3 pr-4 font-semibold">Receipt</th>
                                 <th className="py-3 pr-4 font-semibold">Buyer</th>
                                 <th className="py-3 pr-4 font-semibold">Tier</th>
@@ -415,11 +415,11 @@ export function OrganizerDashboard() {
                             </thead>
                             <tbody>
                               {eventTickets.map((ticket) => (
-                                <tr key={ticket.id} className="border-b" style={{ borderColor: "#F3F4F6" }}>
+                                <tr key={ticket.id} className="border-b" style={{ borderColor: "var(--cg-border-subtle)" }}>
                                   <td className="py-3 pr-4">{ticket.receipt_number || ticket.payment_reference || "-"}</td>
                                   <td className="py-3 pr-4">
-                                    <div className="font-medium" style={{ color: "#111827" }}>{ticket.purchaser_name || "Unknown"}</div>
-                                    <div style={{ color: "#6B7280" }}>{ticket.purchaser_email || "-"}</div>
+                                    <div className="font-medium" style={{ color: "var(--cg-ink)" }}>{ticket.purchaser_name || "Unknown"}</div>
+                                    <div style={{ color: "var(--cg-muted)" }}>{ticket.purchaser_email || "-"}</div>
                                   </td>
                                   <td className="py-3 pr-4">{ticket.tier_name}</td>
                                   <td className="py-3 pr-4">{currency(Number(ticket.tier_price || 0))}</td>
@@ -461,7 +461,7 @@ export function OrganizerDashboard() {
             ) : null}
 
             {markSaved ? (
-              <p className="mt-6 text-sm" style={{ color: "#6B7280" }}>
+              <p className="mt-6 text-sm" style={{ color: "var(--cg-muted)" }}>
                 Organizer code is saved in this browser for quick access.
               </p>
             ) : null}
@@ -472,9 +472,9 @@ export function OrganizerDashboard() {
 
 function StatCard({ label, value }: { label: string; value: string }) {
   return (
-    <div className="rounded-2xl border bg-white p-5" style={{ borderColor: "#BFC3C6" }}>
-      <p className="text-sm" style={{ color: "#6B7280" }}>{label}</p>
-      <p className="mt-2 text-2xl font-bold tracking-tight" style={{ color: "#111827" }}>{value}</p>
+    <div className="rounded-2xl border bg-white p-5" style={{ borderColor: "var(--cg-border)" }}>
+      <p className="text-sm" style={{ color: "var(--cg-muted)" }}>{label}</p>
+      <p className="mt-2 text-2xl font-bold tracking-tight" style={{ color: "var(--cg-ink)" }}>{value}</p>
     </div>
   );
 }
