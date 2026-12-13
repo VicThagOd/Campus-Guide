@@ -226,9 +226,10 @@ export default defineConfig({
         cleanupOutdatedCaches: true,
         skipWaiting: true,
         clientsClaim: true,
+        navigateFallback: null,
         maximumFileSizeToCacheInBytes: 3 * 1024 * 1024,
         importScripts: ["https://cdn.pushalert.co/sw-91191.js"],
-        globPatterns: ["**/*.{js,css,html,ico,png,svg,woff2}"],
+        globPatterns: ["**/*.{ico,png,svg,woff2}"],
         globIgnores: ["**/jamb-*.js", "**/assets/jamb/**", "**/landing/**"],
         runtimeCaching: [
           {

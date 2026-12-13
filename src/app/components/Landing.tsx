@@ -456,8 +456,8 @@ export function Landing() {
 
           <div className="mt-12 grid grid-cols-1 md:grid-cols-3 gap-6">
             <div className="rounded-2xl border border-[#E5E7EB] bg-[#F7F8FA] p-5 space-y-5 landing-reveal">
-              <div className="h-48 rounded-xl bg-[#F7F8FA] border border-[#E5E7EB] overflow-hidden flex items-center justify-center p-3">
-                <img src="/landing/problem_files_colored.png" alt="No more scattered study files" className="h-full w-auto object-contain" />
+              <div className="h-48 rounded-xl bg-[#F7F8FA] border border-[#E5E7EB] overflow-hidden flex items-center justify-center p-2">
+                <img src="/landing/problem_files_colored.png" alt="No more scattered study files" className="w-full h-full max-w-full max-h-full object-contain" />
               </div>
               <div className="space-y-1.5">
                 <h3 className="text-base font-bold text-[#111827]">No more scattered study files</h3>
