@@ -19,6 +19,24 @@ html.dark .landing-hostel-row.hostel-selected {
   background-color: #172554;
 }
 
+/* Preserve original colors on illustrations/photos and high-contrast white CTAs in dark mode */
+html.dark .landing-keep-light {
+  background-color: #FFFFFF !important;
+}
+
+html.dark .landing-keep-light-soft {
+  background-color: #EEF2FC !important;
+}
+
+.landing-btn-white {
+  background-color: #FFFFFF !important;
+  color: #111827 !important;
+}
+
+.landing-btn-white:hover {
+  background-color: #F3F4F6 !important;
+}
+
 .landing-marker-line {
   position: relative;
   display: inline-block;

@@ -428,12 +428,12 @@ export function Landing() {
                   {HERO_JOURNEY_TILES.map((tile) => (
                     <div
                       key={tile.label}
-                      className={`group relative aspect-square border overflow-hidden ${tile.shapeClass}`}
+                      className={`group relative aspect-square border overflow-hidden landing-keep-light ${tile.shapeClass}`}
                     >
                       <img
                         src={tile.src}
                         alt={tile.alt}
-                        className={`w-full h-full object-cover ${tile.objPos} mix-blend-multiply transition-transform duration-300 group-hover:scale-105`}
+                        className={`w-full h-full object-cover ${tile.objPos} transition-transform duration-300 group-hover:scale-105`}
                       />
                       <div className="pointer-events-none absolute inset-x-0 bottom-0 h-14 bg-gradient-to-t from-[#111827]/85 via-[#111827]/40 to-transparent flex items-end justify-center pb-2.5">
                         <span className="text-[11px] font-semibold tracking-wide text-white">{tile.label}</span>
@@ -456,7 +456,7 @@ export function Landing() {
 
           <div className="mt-12 grid grid-cols-1 md:grid-cols-3 gap-6">
             <div className="rounded-2xl border border-[#E5E7EB] bg-[#F7F8FA] p-5 space-y-5 landing-reveal">
-              <div className="h-48 rounded-xl bg-[#F7F8FA] border border-[#E5E7EB] overflow-hidden flex items-center justify-center p-3">
+              <div className="h-48 rounded-xl bg-[#F7F8FA] landing-keep-light border border-[#E5E7EB] overflow-hidden flex items-center justify-center p-3">
                 <img src="/landing/problem_files_colored.png" alt="No more scattered study files" className="h-full w-auto object-contain" />
               </div>
               <div className="space-y-1.5">
@@ -468,7 +468,7 @@ export function Landing() {
             </div>
 
             <div className="rounded-2xl border border-[#E5E7EB] bg-[#F7F8FA] p-5 space-y-5 landing-reveal" style={{ transitionDelay: "80ms" }}>
-              <div className="h-48 rounded-xl bg-[#FFFFFF] border border-[#E5E7EB] overflow-hidden">
+              <div className="h-48 rounded-xl bg-[#FFFFFF] landing-keep-light border border-[#E5E7EB] overflow-hidden">
                 <img src="/landing/problem_confused.png" alt="No more practicing without feedback" className="w-full h-full object-cover" />
               </div>
               <div className="space-y-1.5">
@@ -480,7 +480,7 @@ export function Landing() {
             </div>
 
             <div className="rounded-2xl border border-[#E5E7EB] bg-[#F7F8FA] p-5 space-y-5 landing-reveal" style={{ transitionDelay: "160ms" }}>
-              <div className="h-48 rounded-xl bg-[#EEF2FC] border border-[#E5E7EB] overflow-hidden">
+              <div className="h-48 rounded-xl bg-[#EEF2FC] landing-keep-light-soft border border-[#E5E7EB] overflow-hidden">
                 <img src="/landing/problem_calendar.jpg" alt="No more missed dates and deadlines" className="w-full h-full object-cover" />
               </div>
               <div className="space-y-1.5">
@@ -773,7 +773,7 @@ export function Landing() {
 
         {/* SECTION 06: DARK FOOTER CTA */}
         <section className="mx-auto max-w-6xl px-5 sm:px-8 pb-10">
-          <div className="landing-footer-cta landing-reveal relative overflow-hidden rounded-3xl bg-[#111827] text-white px-6 pt-14 pb-14 sm:px-12">
+          <div className="landing-footer-cta landing-reveal relative overflow-hidden rounded-3xl bg-[#111827] border border-[#273247] text-white px-6 pt-14 pb-14 sm:px-12">
             <div className="grid grid-cols-1 lg:grid-cols-12 items-end gap-6">
               <div className="hidden lg:flex lg:col-span-3 justify-center relative">
                 <img
@@ -795,7 +795,7 @@ export function Landing() {
                   <Link
                     to={signedInTarget}
                     state={signupState}
-                    className="inline-block px-6 py-3.5 rounded-xl bg-white text-[#111827] text-sm font-bold hover:bg-gray-100 transition-colors"
+                    className="landing-btn-white inline-block px-6 py-3.5 rounded-xl bg-white text-[#111827] text-sm font-bold hover:bg-gray-100 transition-colors"
                   >
                     Get started
                   </Link>
@@ -820,11 +820,13 @@ export function Landing() {
         <div className="mx-auto max-w-6xl px-5 sm:px-8 py-7 sm:py-8">
           <div className="grid grid-cols-1 md:grid-cols-12 gap-8 items-center">
             <div className="md:col-span-6 flex items-center justify-start">
-              <img
-                src="/landing/footer_logo.png"
-                alt="Campus Guide"
-                className="w-full max-w-[300px] h-auto object-contain select-none"
-              />
+              <div className="rounded-2xl landing-keep-light-soft px-3 py-2 inline-flex items-center">
+                <img
+                  src="/landing/footer_logo.png"
+                  alt="Campus Guide"
+                  className="w-full max-w-[300px] h-auto object-contain select-none"
+                />
+              </div>
             </div>
 
             <div className="md:col-span-6">

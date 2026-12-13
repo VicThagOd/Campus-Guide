@@ -175,6 +175,9 @@ export function JambProfileView({
         p_code: cleaned,
       });
       if (error) throw error;
+      if (data?.code_type && data.code_type !== "jamb") {
+        throw new Error("This is a Post-UTME code. Please enter a JAMB access code here.");
+      }
       const nextExpiresAt = data?.expires_at || null;
       setUserAccess((prev) => ({
         pdf_access: prev?.pdf_access ?? false,
