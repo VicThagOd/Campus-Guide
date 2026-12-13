@@ -223,6 +223,9 @@ export default defineConfig({
         ],
       },
       workbox: {
+        cleanupOutdatedCaches: true,
+        skipWaiting: true,
+        clientsClaim: true,
         maximumFileSizeToCacheInBytes: 3 * 1024 * 1024,
         importScripts: ["https://cdn.pushalert.co/sw-91191.js"],
         globPatterns: ["**/*.{js,css,html,ico,png,svg,woff2}"],
