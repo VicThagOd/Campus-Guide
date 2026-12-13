@@ -654,6 +654,12 @@ export function JambExam() {
             </div>
           </div>
         </div>
+
+        {exam.id.startsWith("jamb-novel-wounds-to-wings") && (
+          <p className="mt-4 text-center text-xs font-medium text-gray-500">
+            Practice questions crafted by the Campus Guide team from Wounds to Wings, not official JAMB past questions.
+          </p>
+        )}
       </main>
 
       {/* Calculator Modal */}

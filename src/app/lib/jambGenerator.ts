@@ -1086,7 +1086,7 @@ export async function generateNovelDrillAsync(
       id: `jamb-novel-${novelKey}-${Date.now()}`,
       course: cfg.title,
       config: {
-        facultyCourse: `Prescribed Text: ${cfg.title}`,
+        facultyCourse: `Prescribed Text: ${cfg.title} (Campus Guide Team Practice Questions)`,
         subjects: [{ slug: 'english', name: 'Use of English', count: selectedQuestions.length }],
         totalQuestions: selectedQuestions.length,
         durationMinutes,

@@ -28,7 +28,7 @@ export const PRESCRIBED_TEXTS: PrescribedTextEntry[] = [
     title: "Wounds to Wings",
     author: "Samuel Adekoya",
     years: "2026 - 2027",
-    questionCount: 100,
+    questionCount: 400,
     synopsis:
       "Following the sudden death of his father from an asphyxiating seizure, a brilliant young student named Ade faces severe destitution, betrayal, and homelessness under his uncle and aunt. Through graphic design training, loyal mentorship, and medical school, Ade becomes a renowned ophthalmologist who ultimately restores his estranged aunt's sight and reconciles his family.",
     characters: [
