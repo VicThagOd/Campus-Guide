@@ -165,7 +165,7 @@ Deno.serve(async (req) => {
     const { error: claimErr } = await supabase.from("processed_webhooks").insert({
       trans_ref: claimedTxRef,
       product_type: "processing",
-      user_id: "pending",
+      user_id: null,
     });
 
     if (claimErr) {
@@ -399,11 +399,16 @@ Deno.serve(async (req) => {
     }
 
     // 8. Finalize processed webhook metadata and clean up pending transaction reference
+    const validUuid =
+      typeof pending.user_id === "string" &&
+      /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(pending.user_id)
+        ? pending.user_id
+        : null;
     await supabase
       .from("processed_webhooks")
       .update({
         product_type: pending.payment_type,
-        user_id: pending.user_id,
+        user_id: validUuid,
       })
       .eq("trans_ref", claimedTxRef);
     await supabase.from("pending_payments").delete().eq("reference", txRef);

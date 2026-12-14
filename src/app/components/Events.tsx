@@ -57,7 +57,7 @@ const PRIMARY = "#2F4EA2";
 const INK = "var(--cg-ink)";
 const MUTED = "var(--cg-muted)";
 const BORDER = "var(--cg-border)";
-const SECTION_BG = "#F7F8FA";
+const SECTION_BG = "var(--cg-bg)";
 
 function formatEventDate(value: string | null): string {
   if (!value) return "Date to be announced";

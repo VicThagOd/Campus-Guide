@@ -44,7 +44,7 @@ const PRIMARY = "#2F4EA2";
 const INK = "var(--cg-ink)";
 const MUTED = "var(--cg-muted)";
 const BORDER = "var(--cg-border)";
-const SECTION_BG = "#F7F8FA";
+const SECTION_BG = "var(--cg-bg)";
 
 export function formatPrice(price: number | null): string {
   if (price === null || Number.isNaN(price)) return "Price on request";
