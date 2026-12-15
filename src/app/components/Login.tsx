@@ -20,6 +20,7 @@ export function Login() {
   const [step, setStep] = useState<Step>(location.state?.isSignup ? 'role' : 'form');
   const [userType, setUserType] = useState<'aspirant' | 'student' | null>(null);
   const [email, setEmail] = useState('');
+  const [phone, setPhone] = useState('');
   const [password, setPassword] = useState('');
   const [name, setName] = useState('');
   const [username, setUsername] = useState('');
@@ -180,10 +181,18 @@ export function Login() {
           return;
         }
 
+        const trimmedPhone = phone.trim();
+        if (trimmedPhone.replace(/\D/g, '').length < 10) {
+          setError('Please enter a valid phone number.');
+          setIsLoading(false);
+          return;
+        }
+
         const derivedCourse = userType === 'student' ? (course || '') : '';
 
         const { requiresEmailConfirmation } = await signup({
           name: name.trim(),
+          phone: trimmedPhone,
           username: trimmedUsername,
           email: normalizedEmail,
           password,
@@ -248,6 +257,7 @@ export function Login() {
     setError('');
     setInfo('');
     setEmail('');
+    setPhone('');
     setPassword('');
     setUsername('');
     setAgreedTerms(false);
@@ -513,6 +523,22 @@ export function Login() {
                 required
               />
             </div>
+
+            {mode === 'signup' && (
+              <div>
+                <label htmlFor="phone" className="mb-2 block text-black font-medium">Phone Number</label>
+                <input
+                  id="phone"
+                  type="tel"
+                  value={phone}
+                  onChange={(e) => setPhone(e.target.value)}
+                  className="w-full rounded-lg border border-gray-300 px-4 py-3 text-black bg-white focus:outline-none focus:ring-2 focus:ring-blue-500"
+                  placeholder="e.g. 08012345678"
+                  autoComplete="tel"
+                  required
+                />
+              </div>
+            )}
 
             {mode !== 'forgot' && <div>
               <label htmlFor="password" className="mb-2 block text-black font-medium">Password</label>

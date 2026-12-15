@@ -15,6 +15,7 @@ interface Profile {
   id: string;
   username: string;
   name: string;
+  phone?: string | null;
   course: string;
   email: string;
   email_opt_in: boolean;
@@ -35,6 +36,7 @@ interface AuthContextType {
 
 interface SignupData {
   name: string;
+  phone: string;
   username: string;
   email: string;
   password: string;
@@ -185,6 +187,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         emailRedirectTo: `${safeOrigin}/login`,
         data: {
           name: data.name,
+          phone: data.phone,
           username: data.username,
           course: data.course,
           email_opt_in: data.email_opt_in,

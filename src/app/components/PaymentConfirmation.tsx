@@ -16,7 +16,7 @@ export function PaymentConfirmation() {
 
   const paymentType = useMemo(() => {
     const raw = searchParams.get("product");
-    return raw === "pdf" || raw === "cbt" || raw === "ticket" || raw === "inspection" ? raw : null;
+    return raw === "pdf" || raw === "cbt" || raw === "jamb" || raw === "ticket" || raw === "inspection" ? raw : null;
   }, [searchParams]);
 
   const gatewayStatus = searchParams.get("status");
@@ -28,7 +28,7 @@ export function PaymentConfirmation() {
       return;
     }
 
-    if ((paymentType === "pdf" || paymentType === "cbt") && !user?.id) {
+    if ((paymentType === "pdf" || paymentType === "cbt" || paymentType === "jamb") && !user?.id) {
       setStatus("failed");
       setMessage("Please sign in to your student account so we can link your study access.");
       return;
@@ -48,12 +48,14 @@ export function PaymentConfirmation() {
       try {
         let unlocked = false;
 
-        if (paymentType === "pdf" || paymentType === "cbt") {
+        if (paymentType === "pdf" || paymentType === "cbt" || paymentType === "jamb") {
           if (user?.id) {
             const access = await fetchUserAccess(user.id);
             unlocked =
               paymentType === "pdf"
                 ? access.pdf_access
+                : paymentType === "jamb"
+                ? Boolean(access.jamb_access && !isCbtAccessExpired(access.jamb_expires_at ?? null))
                 : access.cbt_access && !isCbtAccessExpired(access.cbt_expires_at);
           }
         } else if (paymentType === "ticket") {
@@ -102,6 +104,11 @@ export function PaymentConfirmation() {
             setMessage("Your PDF access is active. Redirecting to practice...");
             window.setTimeout(() => {
               if (!cancelled) navigate("/post-utme");
+            }, 2000);
+          } else if (paymentType === "jamb") {
+            setMessage("Your UTME subscription is active. Redirecting to JAMB CBT...");
+            window.setTimeout(() => {
+              if (!cancelled) navigate("/jamb");
             }, 2000);
           } else if (paymentType === "cbt") {
             setMessage("Your CBT access is active. Redirecting to practice...");
