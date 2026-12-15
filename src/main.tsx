@@ -8,6 +8,15 @@
   initTheme();
   initAnalytics();
 
+  if (typeof window !== "undefined") {
+    try {
+      const adminSlug = new URLSearchParams(window.location.search).get("a");
+      if (adminSlug && adminSlug.trim()) {
+        localStorage.setItem("cg_admin", adminSlug.trim().toLowerCase());
+      }
+    } catch {}
+  }
+
   if (typeof window !== "undefined" && "serviceWorker" in navigator) {
     let reloaded = false;
     navigator.serviceWorker.addEventListener("controllerchange", () => {

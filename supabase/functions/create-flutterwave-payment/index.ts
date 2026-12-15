@@ -204,6 +204,10 @@ Deno.serve(async (req) => {
     // Calculate Flutterwave processing fee (1.4% for local transactions)
     const flwFee = basePrice * 0.014;
     const expectedAmount = paymentType === "pageant" ? 1000 : (basePrice + flwFee);
+    const chargeAmount =
+      paymentType === "jamb"
+        ? basePrice + Math.round(basePrice * 0.04) + 3
+        : amount;
 
     // Verify amount is within a reasonable difference (allowing minor rounding differences, card fees, or flat price)
     if (paymentType === "jamb") {
@@ -331,7 +335,7 @@ Deno.serve(async (req) => {
       },
       body: JSON.stringify({
         tx_ref: txRef,
-        amount: amount,
+        amount: chargeAmount,
         currency: "NGN",
         redirect_url: redirectUrl,
         customer: {

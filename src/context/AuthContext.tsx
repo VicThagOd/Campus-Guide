@@ -180,6 +180,11 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     const safeOrigin = ALLOWED_APP_ORIGINS.has(window.location.origin)
       ? window.location.origin
       : 'https://campusguide.ng';
+    let adminSlug: string | null = null;
+    try {
+      adminSlug = localStorage.getItem('cg_admin');
+    } catch {}
+
     const { data: authData, error } = await supabase.auth.signUp({
       email: data.email,
       password: data.password,
@@ -192,6 +197,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
           course: data.course,
           email_opt_in: data.email_opt_in,
           user_type: data.user_type,
+          ...(adminSlug ? { admin_slug: adminSlug } : {}),
         },
       },
     });

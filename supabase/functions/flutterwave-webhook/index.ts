@@ -404,11 +404,31 @@ Deno.serve(async (req) => {
       /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(pending.user_id)
         ? pending.user_id
         : null;
+
+    let attributedAdmin: string | null = null;
+    if (validUuid) {
+      const { data: prof } = await supabase
+        .from("profiles")
+        .select("attributed_admin")
+        .eq("id", validUuid)
+        .maybeSingle();
+      attributedAdmin = prof?.attributed_admin ?? null;
+    } else if (pending.email) {
+      const { data: prof } = await supabase
+        .from("profiles")
+        .select("attributed_admin")
+        .eq("email", pending.email)
+        .maybeSingle();
+      attributedAdmin = prof?.attributed_admin ?? null;
+    }
+
     await supabase
       .from("processed_webhooks")
       .update({
         product_type: pending.payment_type,
         user_id: validUuid,
+        attributed_admin: attributedAdmin,
+        amount_paid: Number(txn.amount) || 0,
       })
       .eq("trans_ref", claimedTxRef);
     await supabase.from("pending_payments").delete().eq("reference", txRef);
