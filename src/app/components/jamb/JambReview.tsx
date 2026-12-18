@@ -1,7 +1,9 @@
 import { useState, useMemo } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
 import { ArrowLeft01Icon } from 'hugeicons-react';
+import { PiWhatsappLogoBold } from 'react-icons/pi';
 import { JambQuestion, generateJambMockExam, cleanPassageText, cleanQuestionStem } from '../../lib/jambGenerator';
+import { CAMPUS_GUIDE_WHATSAPP_GROUP_URL } from './JambScoreShare';
 import { HtmlContent } from '../ui/HtmlContent';
 
 interface SubjectResult {
@@ -106,26 +108,36 @@ export function JambReview() {
   const [currentGlobalIndex, setCurrentGlobalIndex] = useState(0);
   const [sharedCopied, setSharedCopied] = useState(false);
 
-  const handleShareReview = async () => {
-    const landingUrl = `${window.location.origin}/`;
-    const shareText = `I just completed a JAMB UTME practice exam on Campus Guide (${counts.correct}/${questions.length} correct). Practice here: ${landingUrl}`;
-    if (navigator.share) {
-      try {
-        await navigator.share({
-          title: 'Campus Guide UTME Practice',
-          text: shareText,
-          url: landingUrl,
-        });
-        return;
-      } catch {
-        // User cancelled or share unsupported, fallback to copy
-      }
-    }
+  const stripTags = (raw: string) =>
+    raw
+      .replace(/<br\s*\/?>/gi, '\n')
+      .replace(/<[^>]+>/g, '')
+      .replace(/&nbsp;/gi, ' ')
+      .replace(/&amp;/gi, '&')
+      .replace(/&lt;/gi, '<')
+      .replace(/&gt;/gi, '>')
+      .replace(/\s+\n/g, '\n')
+      .trim();
+
+  const handleShareQuestionToGc = async () => {
+    if (!currentQuestion) return;
+    const stem = stripTags(currentQuestion.question || '');
+    const opts = currentQuestion.options
+      ? (['A', 'B', 'C', 'D'] as const)
+          .filter((k) => currentQuestion.options?.[k])
+          .map((k) => `${k}. ${stripTags(currentQuestion.options[k])}`)
+          .join('\n')
+      : '';
+    const header = `*${currentQuestion.subject || 'UTME'}${currentQuestion.year ? ` (${currentQuestion.year})` : ''}*`;
+    const shareText = `${header}\n${stem}${opts ? `\n\n${opts}` : ''}\n\n_Shared from Campus Guide_`;
+
     try {
-      await navigator.clipboard.writeText(landingUrl);
+      await navigator.clipboard.writeText(shareText);
       setSharedCopied(true);
-      setTimeout(() => setSharedCopied(false), 2000);
+      setTimeout(() => setSharedCopied(false), 2500);
     } catch {}
+
+    window.open(CAMPUS_GUIDE_WHATSAPP_GROUP_URL, '_blank', 'noopener,noreferrer');
   };
 
   // Group questions by subject for subject tabs
@@ -237,10 +249,12 @@ export function JambReview() {
           <div className="flex items-center gap-3">
             <button
               type="button"
-              onClick={() => void handleShareReview()}
-              className="px-3 py-1.5 rounded-lg border border-[#2F4EA2]/25 bg-[#EEF2FC] hover:bg-blue-100 text-xs font-bold text-[#2F4EA2] transition-colors cursor-pointer"
+              onClick={() => void handleShareQuestionToGc()}
+              title="Copy question and open JAMB WhatsApp Group"
+              className="px-3 py-1.5 rounded-lg border border-emerald-200 bg-emerald-50 hover:bg-emerald-100 text-xs font-bold text-[#15803D] inline-flex items-center gap-1.5 transition-colors cursor-pointer"
             >
-              {sharedCopied ? 'Link Copied' : 'Share'}
+              <PiWhatsappLogoBold className="w-3.5 h-3.5 shrink-0" />
+              <span>{sharedCopied ? 'Copied · Opening GC' : 'Share to GC'}</span>
             </button>
             <button
               type="button"
