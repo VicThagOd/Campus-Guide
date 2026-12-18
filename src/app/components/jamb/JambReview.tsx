@@ -249,15 +249,6 @@ export function JambReview() {
           <div className="flex items-center gap-3">
             <button
               type="button"
-              onClick={() => void handleShareQuestionToGc()}
-              title="Copy question and open JAMB WhatsApp Group"
-              className="px-3 py-1.5 rounded-lg border border-emerald-200 bg-emerald-50 hover:bg-emerald-100 text-xs font-bold text-[#15803D] inline-flex items-center gap-1.5 transition-colors cursor-pointer"
-            >
-              <PiWhatsappLogoBold className="w-3.5 h-3.5 shrink-0" />
-              <span>{sharedCopied ? 'Copied · Opening GC' : 'Share to GC'}</span>
-            </button>
-            <button
-              type="button"
               onClick={() => navigate('/jamb')}
               className="text-xs font-bold text-[#2F4EA2] hover:underline cursor-pointer"
             >
@@ -293,7 +284,7 @@ export function JambReview() {
         <div className="grid gap-6 lg:grid-cols-[1.9fr_1fr] items-start">
           {/* Left Column: Active Question, Options, and Teacher Solution */}
           <div className="rounded-2xl border border-gray-200 bg-white p-5 sm:p-7">
-            <div className="mb-4 flex items-center justify-between pb-3 border-b border-gray-100 text-xs">
+            <div className="mb-4 flex flex-wrap items-center justify-between gap-2 pb-3 border-b border-gray-100 text-xs">
               <div className="flex items-center gap-2">
                 <span className="font-bold text-[#2F4EA2] uppercase tracking-wider">{currentQuestion.subject}</span>
                 <span className="text-gray-300">·</span>
@@ -301,9 +292,20 @@ export function JambReview() {
                   Question {currentGlobalIndex + 1} of {questions.length}
                 </span>
               </div>
-              <span className={`font-bold ${!selectedAnswer ? 'text-gray-400' : isCorrect ? 'text-emerald-600' : 'text-red-600'}`}>
-                {!selectedAnswer ? 'Not Answered' : isCorrect ? 'Answered Correctly' : `Answered ${selectedAnswer} (Incorrect)`}
-              </span>
+              <div className="flex items-center gap-2.5">
+                <span className={`font-bold ${!selectedAnswer ? 'text-gray-400' : isCorrect ? 'text-emerald-600' : 'text-red-600'}`}>
+                  {!selectedAnswer ? 'Not Answered' : isCorrect ? 'Answered Correctly' : `Answered ${selectedAnswer} (Incorrect)`}
+                </span>
+                <button
+                  type="button"
+                  onClick={() => void handleShareQuestionToGc()}
+                  title="Copy question and open JAMB WhatsApp Group"
+                  className="px-2.5 py-1 rounded-lg border border-emerald-200 bg-emerald-50 hover:bg-emerald-100 text-xs font-bold text-[#15803D] inline-flex items-center gap-1.5 transition-colors cursor-pointer"
+                >
+                  <PiWhatsappLogoBold className="w-3.5 h-3.5 shrink-0" />
+                  <span>{sharedCopied ? 'Copied · Opening GC' : 'Share to GC'}</span>
+                </button>
+              </div>
             </div>
 
             {/* Reading passage if present */}
