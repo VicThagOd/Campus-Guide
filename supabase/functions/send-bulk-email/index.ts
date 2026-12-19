@@ -161,7 +161,8 @@ Deno.serve(async (req: Request) => {
     }
 
     const authHeader = req.headers.get("authorization") || "";
-    const token = authHeader.replace(/^Bearer\s+/i, "").trim();
+    const apiKeyHeader = req.headers.get("apikey") || "";
+    const token = authHeader.replace(/^Bearer\s+/i, "").trim() || apiKeyHeader.trim();
     if (!token) {
       return json({ error: "Missing authorization token." }, 401);
     }
@@ -192,7 +193,7 @@ Deno.serve(async (req: Request) => {
       return json(
         {
           error:
-            "No email provider API key configured. Set SENDBYTE_API_KEY in Supabase Edge Function secrets.",
+            "SENDBYTE_API_KEY is not set in Supabase Edge Function Secrets (Auth SMTP settings are separate and cannot be read by Edge Functions). Add SENDBYTE_API_KEY in Supabase Dashboard > Edge Functions > Secrets.",
         },
         500
       );
