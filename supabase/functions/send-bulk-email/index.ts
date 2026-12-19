@@ -241,7 +241,7 @@ Deno.serve(async (req: Request) => {
     const resendKey = Deno.env.get("RESEND_API_KEY") || "";
     const apiKey = sendbyteKey || resendKey;
     const apiUrl = sendbyteKey
-      ? "https://api.sendbyte.africa/emails"
+      ? "https://api.sendbyte.africa/v1/emails"
       : "https://api.resend.com/emails";
     const fromEmail =
       Deno.env.get("SENDBYTE_FROM_EMAIL") ||
