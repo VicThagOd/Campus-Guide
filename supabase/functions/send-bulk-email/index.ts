@@ -66,15 +66,48 @@ function formatMessageHtml(subject: string, message: string): string {
 }
 
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+const ALLOWED_EMAIL_DOMAINS = new Set([
+  "gmail.com",
+  "googlemail.com",
+  "yahoo.com",
+  "yahoo.co.uk",
+  "yahoo.fr",
+  "ymail.com",
+  "outlook.com",
+  "hotmail.com",
+  "live.com",
+  "msn.com",
+  "icloud.com",
+  "me.com",
+  "mac.com",
+  "proton.me",
+  "protonmail.com",
+  "pm.me",
+  "zoho.com",
+  "aol.com",
+]);
+const EDU_NG_RE = /^[a-z0-9-]+(\.[a-z0-9-]+)*\.edu\.ng$/;
+
+function isAllowedEmail(email: string): boolean {
+  if (!EMAIL_RE.test(email) || email.includes("..")) return false;
+  const domain = email.split("@")[1] || "";
+  return ALLOWED_EMAIL_DOMAINS.has(domain) || EDU_NG_RE.test(domain);
+}
 
 async function fetchAllEmails(
   supabaseAdmin: ReturnType<typeof createClient>,
   audience: string
-): Promise<string[]> {
+): Promise<{ recipients: string[]; excluded: number }> {
   const emailSet = new Set<string>();
+  const excludedSet = new Set<string>();
   const addEmail = (raw: string | null | undefined) => {
     const clean = (raw || "").trim().toLowerCase();
-    if (clean && EMAIL_RE.test(clean)) emailSet.add(clean);
+    if (!clean || !EMAIL_RE.test(clean)) return;
+    if (isAllowedEmail(clean)) {
+      emailSet.add(clean);
+    } else {
+      excludedSet.add(clean);
+    }
   };
 
   const pageSize = 1000;
@@ -107,7 +140,7 @@ async function fetchAllEmails(
       if (error) throw error;
       for (const row of data || []) addEmail(row.email);
     }
-    return Array.from(emailSet);
+    return { recipients: Array.from(emailSet), excluded: excludedSet.size };
   }
 
   // Profiles query for all_users, all_contacts, or opt_in
@@ -136,7 +169,7 @@ async function fetchAllEmails(
     }
   }
 
-  return Array.from(emailSet);
+  return { recipients: Array.from(emailSet), excluded: excludedSet.size };
 }
 
 Deno.serve(async (req: Request) => {
@@ -210,17 +243,20 @@ Deno.serve(async (req: Request) => {
     }
 
     let recipients: string[] = [];
+    let excluded = 0;
     if (audience === "test") {
       if (!EMAIL_RE.test(testEmail)) {
         return json({ error: "Provide a valid test email address." }, 400);
       }
       recipients = [testEmail];
     } else {
-      recipients = await fetchAllEmails(supabaseAdmin, audience);
+      const fetched = await fetchAllEmails(supabaseAdmin, audience);
+      recipients = fetched.recipients;
+      excluded = fetched.excluded;
     }
 
     if (recipients.length === 0) {
-      return json({ total: 0, sent: 0, failed: 0, errors: ["No valid recipient emails found."] });
+      return json({ total: 0, excluded, sent: 0, failed: 0, errors: ["No valid recipient emails found."] });
     }
 
     const html = formatMessageHtml(subject, message);
@@ -267,7 +303,7 @@ Deno.serve(async (req: Request) => {
       }
     }
 
-    return json({ total: recipients.length, sent, failed, errors });
+    return json({ total: recipients.length, excluded, sent, failed, errors });
   } catch (err) {
     return json(
       { error: err instanceof Error ? err.message : "Failed to send bulk email." },
