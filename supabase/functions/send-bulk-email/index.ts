@@ -18,7 +18,7 @@ function getCorsHeaders(req: Request): Record<string, string> {
     origin.endsWith(".campusguide.ng");
   return {
     "Access-Control-Allow-Origin": isAllowed ? origin : "https://campusguide.ng",
-    "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type",
+    "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type, x-admin-key",
     "Access-Control-Allow-Methods": "POST, OPTIONS",
     "Vary": "Origin",
   };
@@ -66,6 +66,25 @@ function formatMessageHtml(subject: string, message: string): string {
 }
 
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+const DEFAULT_ADMIN_KEY_SHA256 = "e1870bf73e7ef20a6a3fd2472e95b75db2147845145ae225f7cb257e0587ac9d";
+
+async function sha256Hex(value: string): Promise<string> {
+  const encoded = new TextEncoder().encode(value);
+  const digest = await crypto.subtle.digest("SHA-256", encoded);
+  return Array.from(new Uint8Array(digest))
+    .map((b) => b.toString(16).padStart(2, "0"))
+    .join("");
+}
+
+function timingSafeEqual(a: string, b: string): boolean {
+  if (a.length !== b.length) return false;
+  let diff = 0;
+  for (let i = 0; i < a.length; i++) {
+    diff |= a.charCodeAt(i) ^ b.charCodeAt(i);
+  }
+  return diff === 0;
+}
+
 const ALLOWED_EMAIL_DOMAINS = new Set([
   "gmail.com",
   "googlemail.com",
@@ -195,20 +214,27 @@ Deno.serve(async (req: Request) => {
 
     const authHeader = req.headers.get("authorization") || "";
     const apiKeyHeader = req.headers.get("apikey") || "";
+    const adminKeyHeader = (req.headers.get("x-admin-key") || "").trim();
     const token = authHeader.replace(/^Bearer\s+/i, "").trim() || apiKeyHeader.trim();
-    if (!token) {
-      return json({ error: "Missing authorization token." }, 401);
-    }
 
     const supabaseAdmin = createClient(supabaseUrl, serviceRoleKey);
+    const expectedHash = (Deno.env.get("ADMIN_KEY_SHA256") || DEFAULT_ADMIN_KEY_SHA256).toLowerCase();
 
-    // Allow either service_role key (used by Admin portal) or authenticated admin user JWT
-    if (token !== serviceRoleKey) {
+    // Allow: (1) service_role key, (2) valid Admin Master Key hash, or (3) authenticated admin user JWT
+    let authorized = token === serviceRoleKey;
+    if (!authorized && adminKeyHeader) {
+      const providedHash = await sha256Hex(adminKeyHeader);
+      authorized = timingSafeEqual(providedHash, expectedHash);
+    }
+    if (!authorized && token) {
       const { data: userData, error: userErr } = await supabaseAdmin.auth.getUser(token);
       const userEmail = (userData?.user?.email || "").toLowerCase();
-      if (userErr || !userEmail || (userEmail !== adminEmailEnv && userEmail !== "talktocampusguide@gmail.com")) {
-        return json({ error: "Admin access required." }, 403);
+      if (!userErr && userEmail && (userEmail === adminEmailEnv || userEmail === "talktocampusguide@gmail.com")) {
+        authorized = true;
       }
+    }
+    if (!authorized) {
+      return json({ error: "Admin access required. Enter the Admin Master Key." }, 403);
     }
 
     const sendbyteKey = Deno.env.get("SENDBYTE_API_KEY") || "";
