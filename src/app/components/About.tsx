@@ -13,7 +13,7 @@ export function About() {
     <PublicShell>
       <SEO
         title="About Campus Guide"
-        description="Campus Guide is a student companion built in Port Harcourt for JAMB UTME prep, UNIPORT Post-UTME mocks, admission guidance, hostels, and campus life."
+        description="Campus Guide is a student companion for JAMB UTME prep, timed CBT mocks, admission guidance, hostels, and campus life."
         canonical="https://campusguide.ng/about"
       />
 
@@ -37,7 +37,7 @@ export function About() {
               Who we are
             </h2>
             <p className="text-sm leading-relaxed" style={{ color: MUTED }}>
-              Campus Guide is based at the University of Port Harcourt, Choba. We built it so
+              Campus Guide is based in Port Harcourt. We built it so
               aspirants and university students have one reliable place for accurate academic prep,
               verified campus updates, and practical student services without relying on hearsay.
             </p>
@@ -48,8 +48,8 @@ export function About() {
             </h2>
             <p className="text-sm leading-relaxed" style={{ color: MUTED }}>
               Students nationwide can practice timed JAMB UTME CBT exams, review topic analytics,
-              and study with Tammy AI. For UNIPORT aspirants and undergraduates, the platform also
-              brings together Post-UTME mocks, admission guidance, fresher clearance checklists,
+              and study with Tammy AI. For aspirants and undergraduates, the platform also
+              brings together admission guidance, fresher clearance checklists,
               verified hostel inspections, and campus event ticketing.
             </p>
           </div>
@@ -71,7 +71,7 @@ export function About() {
               Create your Campus Guide account
             </p>
             <p className="mt-1 text-sm" style={{ color: MUTED }}>
-              Start with JAMB UTME prep or UNIPORT student tools from one account.
+              Start with JAMB UTME prep and student tools from one account.
             </p>
           </div>
           <a

@@ -379,7 +379,7 @@ export function Landing() {
     <div ref={rootRef} className="landing-root min-h-screen">
       <SEO
         title="Campus Guide | From JAMB to Campus Life, All in One Place"
-        description="Practice real JAMB CBT exams, UNIPORT Post-UTME mocks, get step-by-step explanations from Tammy AI, and navigate university admission and accommodation."
+        description="Practice real JAMB UTME CBT exams, get step-by-step explanations from Tammy AI, track your weak topics, and navigate university admission and campus life."
         canonical="https://campusguide.ng"
       />
 
@@ -401,7 +401,7 @@ export function Landing() {
               </h1>
 
               <p className="text-base sm:text-lg text-[#6B7280] leading-relaxed max-w-md">
-                Practice real JAMB CBT exams, UNIPORT Post-UTME mocks, and navigate admission into university.
+                Practice real JAMB CBT exams, get step-by-step explanations, and navigate admission into university.
               </p>
 
               <div className="pt-1 flex flex-wrap items-center gap-4">
@@ -588,7 +588,7 @@ export function Landing() {
                   </div>
                   <div className="text-center space-y-0.5">
                     <span className="block text-xs font-bold text-[#111827]">Medical Sciences.pdf</span>
-                    <span className="block text-[11px] text-[#6B7280]">UNIPORT Past Questions</span>
+                    <span className="block text-[11px] text-[#6B7280]">Past Questions Archive</span>
                   </div>
                   <div className="w-full h-1.5 rounded-full bg-[#E5E7EB] overflow-hidden">
                     <div
@@ -604,7 +604,7 @@ export function Landing() {
               </div>
               <div className="space-y-1">
                 <h3 className="text-base font-bold text-[#111827]">Past Questions PDF</h3>
-                <p className="text-sm text-[#6B7280]">Organized by faculty for UNIPORT.</p>
+                <p className="text-sm text-[#6B7280]">Organized by subject and year.</p>
               </div>
             </div>
 

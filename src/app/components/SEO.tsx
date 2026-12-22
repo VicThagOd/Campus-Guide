@@ -13,8 +13,8 @@ interface SEOProps {
 }
 
 export function SEO({ title, description, canonical, ogImage }: SEOProps) {
-  const fullTitle = `${title} | Campus Guide`;
-  const image = ogImage ?? "https://campusguide.ng/icon-512x512.png";
+  const fullTitle = title.includes("Campus Guide") ? title : `${title} | Campus Guide`;
+  const image = ogImage ?? "https://campusguide.ng/og-preview.png";
   const url = canonical ?? "https://campusguide.ng";
 
   return (
